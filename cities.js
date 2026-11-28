@@ -1,0 +1,237 @@
+/* 도시 목록 — 장소자료_합치기.js로 만듦 */
+window.MEETPOINT_CITIES=[
+ {
+  "slug": "cheonan",
+  "full": "천안시",
+  "name": "천안",
+  "region": "충청권",
+  "center": [
+   127.135,
+   36.81
+  ],
+  "ready": true,
+  "count": 64,
+  "updated": "2026-11-28"
+ },
+ {
+  "slug": "asan",
+  "full": "아산시",
+  "name": "아산",
+  "region": "충청권",
+  "center": [
+   127.03,
+   36.79
+  ],
+  "ready": true,
+  "count": 60,
+  "updated": "2026-11-28"
+ },
+ {
+  "slug": "cheongju",
+  "full": "청주시",
+  "name": "청주",
+  "region": "충청권",
+  "center": [
+   127.46,
+   36.63
+  ],
+  "ready": true,
+  "count": 60,
+  "updated": "2026-11-28"
+ },
+ {
+  "slug": "daejeon",
+  "full": "대전광역시",
+  "name": "대전",
+  "region": "충청권",
+  "center": [
+   127.38,
+   36.35
+  ],
+  "ready": true,
+  "count": 60,
+  "updated": "2026-11-28"
+ },
+ {
+  "slug": "sejong",
+  "full": "세종특별자치시",
+  "name": "세종",
+  "region": "충청권",
+  "center": [
+   127.28,
+   36.5
+  ],
+  "ready": true,
+  "count": 60,
+  "updated": "2026-11-28"
+ },
+ {
+  "slug": "pyeongtaek",
+  "full": "평택시",
+  "name": "평택",
+  "region": "경기·수도권",
+  "center": [
+   127.06,
+   36.99
+  ],
+  "ready": true,
+  "count": 54,
+  "updated": "2026-11-28"
+ },
+ {
+  "slug": "seoul",
+  "full": "서울특별시",
+  "name": "서울",
+  "region": "경기·수도권",
+  "center": [
+   126.98,
+   37.56
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "suwon",
+  "full": "수원시",
+  "name": "수원",
+  "region": "경기·수도권",
+  "center": [
+   127.03,
+   37.27
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "seongnam",
+  "full": "성남시",
+  "name": "성남·판교",
+  "region": "경기·수도권",
+  "center": [
+   127.11,
+   37.4
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "incheon",
+  "full": "인천광역시",
+  "name": "인천",
+  "region": "경기·수도권",
+  "center": [
+   126.7,
+   37.45
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "busan",
+  "full": "부산광역시",
+  "name": "부산",
+  "region": "영남권",
+  "center": [
+   129.07,
+   35.17
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "daegu",
+  "full": "대구광역시",
+  "name": "대구",
+  "region": "영남권",
+  "center": [
+   128.6,
+   35.87
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "ulsan",
+  "full": "울산광역시",
+  "name": "울산",
+  "region": "영남권",
+  "center": [
+   129.31,
+   35.54
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "changwon",
+  "full": "창원시",
+  "name": "창원",
+  "region": "영남권",
+  "center": [
+   128.68,
+   35.23
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "gwangju",
+  "full": "광주광역시",
+  "name": "광주",
+  "region": "호남권",
+  "center": [
+   126.85,
+   35.16
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "jeonju",
+  "full": "전주시",
+  "name": "전주",
+  "region": "호남권",
+  "center": [
+   127.15,
+   35.82
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "wonju",
+  "full": "원주시",
+  "name": "원주",
+  "region": "강원·제주",
+  "center": [
+   127.92,
+   37.34
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "jeju",
+  "full": "제주시",
+  "name": "제주",
+  "region": "강원·제주",
+  "center": [
+   126.53,
+   33.5
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ }
+];

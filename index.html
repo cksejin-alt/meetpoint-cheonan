@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>미팅포인트 천안</title>
-<meta name="description" content="영업인을 위한 천안 고객 미팅 카페·회식·접대 장소를 성향대로 고르고, 위치·주차·360도 로드뷰까지 한 번에 확인하는 도구">
+<title>미팅포인트</title>
+<meta name="description" content="영업인을 위한 전국 고객 미팅 카페·회식·접대 장소를 성향대로 고르고, 위치·주차·360도 로드뷰까지 한 번에 확인하는 도구">
 <meta name="theme-color" content="#f6f7f9">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -208,6 +208,14 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
 .bigcard:hover{transform:translateY(-2px);border-color:var(--ink);box-shadow:var(--shadow-up)}
 .bigcard .bi{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.7;background:var(--bg);border-radius:16px;padding:16px}
+.citynav{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:var(--acc-soft);color:var(--acc-d);transition:all .45s var(--ease);white-space:nowrap}
+.citynav:hover{background:var(--acc);color:#fff}
+.citysheet{z-index:52}
+.citybtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px;border-radius:18px;border:1.5px solid var(--line);background:var(--surface);text-align:left;transition:all .45s var(--ease);min-height:72px}
+.citybtn b{font-size:18px;font-weight:800;letter-spacing:-.02em}.citybtn span{font-size:12.5px;color:var(--dim);font-family:Outfit,Pretendard}
+button.citybtn:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:var(--shadow-up)}
+.citybtn.on{border-color:var(--acc);background:var(--acc-soft)}.citybtn.on span{color:var(--acc-d)}
+.citybtn.off{opacity:.45;border-style:dashed}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:70;transform:translate(-50%,20px);opacity:0;transition:all .5s var(--ease);
   background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;pointer-events:none;box-shadow:var(--shadow-up)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -226,6 +234,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
 
 <nav class="nav" aria-label="주요 메뉴">
   <a href="#top" class="brand"><i></i>MEETPOINT</a>
+  <button type="button" class="citynav press" data-citypick aria-label="도시 바꾸기"><iconify-icon icon="solar:map-point-bold"></iconify-icon><span data-cityname>천안</span><iconify-icon icon="solar:alt-arrow-down-linear"></iconify-icon></button>
   <a href="#finder"><iconify-icon icon="solar:magnifer-linear"></iconify-icon><span>장소 고르기</span></a>
   <a href="#fine" class="hide-sm"><iconify-icon icon="solar:crown-minimalistic-linear"></iconify-icon><span>접대</span></a>
   <a href="#favs"><iconify-icon icon="solar:star-linear"></iconify-icon><span class="hide-sm">단골</span><span id="favCount" class="display text-xs font-bold text-orange-600"></span></a>
@@ -236,7 +245,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
     <div class="dots"></div>
     <div class="relative max-w-7xl mx-auto pt-32 pb-16 md:pt-40 md:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
       <div class="lg:col-span-6">
-        <span class="eyebrow rv"><iconify-icon icon="solar:map-point-wave-bold"></iconify-icon>천안 64곳 · 전국 확장 준비 중</span>
+        <button type="button" class="eyebrow rv press" data-citypick><iconify-icon icon="solar:map-point-wave-bold"></iconify-icon><span data-cityname>천안</span> · 다른 도시 고르기<iconify-icon icon="solar:alt-arrow-down-bold"></iconify-icon></button>
         <h1 class="rv mt-6 text-[2.5rem] sm:text-5xl lg:text-[4.1rem] font-extrabold tracking-tight leading-[1.18]" style="--i:1">
           오늘 만날 곳,<br><span class="rot" id="rot"><span>조용한 상담 카페</span><span class="wait">자리 넉넉한 카페</span><span class="wait">30명 회식 룸</span><span class="wait">접대 한정식</span></span><br>
           <span class="hl">주차까지</span> 30초면 정합니다
@@ -251,8 +260,8 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
       </div>
       <div class="lg:col-span-6 rv" style="--i:2">
         <div class="heromap"><div class="core">
-          <div id="heroMap" class="absolute inset-0" aria-label="천안 장소 지도"></div>
-          <div class="float" style="left:14px;top:14px"><div class="text-[11px] font-bold tracking-widest text-zinc-400">LIVE MAP</div><div class="font-bold mt-0.5">천안 <span class="display text-orange-600" id="heroCount">0</span>곳</div></div>
+          <div id="heroMap" class="absolute inset-0" aria-label="장소 지도"></div>
+          <div class="float" style="left:14px;top:14px"><div class="text-[11px] font-bold tracking-widest text-zinc-400">LIVE MAP</div><div class="font-bold mt-0.5"><span data-cityname>천안</span> <span class="display text-orange-600" id="heroCount">0</span>곳</div></div>
           <div class="float" style="right:14px;bottom:14px;animation-delay:-3s"><div class="flex items-center gap-2 text-sm font-semibold"><span class="mkp" style="width:22px;height:22px;font-size:12px">P</span>주차 정보 함께 표시</div></div>
         </div></div>
       </div>
@@ -345,7 +354,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
 
 <footer class="relative z-10 gutter border-t border-zinc-200 bg-white/60">
   <div class="max-w-7xl mx-auto py-10 flex flex-col md:flex-row gap-4 md:items-center justify-between text-sm text-zinc-500">
-    <div class="flex items-center gap-3"><span class="display font-extrabold text-zinc-900">MEETPOINT</span><span>영업인을 위한 장소 고르기 · 천안</span></div>
+    <div class="flex items-center gap-3"><span class="display font-extrabold text-zinc-900">MEETPOINT</span><span>영업인을 위한 장소 고르기 · <span data-cityname></span></span></div>
     <p class="max-w-[64ch]">장소·주차 정보는 공개 자료로 확인한 내용이며 바뀔 수 있습니다. 예약 전 전화로 꼭 확인하세요. 지도 © OpenStreetMap 기여자, OpenFreeMap. <span id="updated"></span></p>
   </div>
 </footer>
@@ -355,14 +364,20 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
   <div class="shead" id="shead"></div>
   <div class="sbody" id="sbody"></div>
 </div>
+<div class="sheet citysheet" id="cityPick" role="dialog" aria-modal="true" aria-labelledby="cityTitle"><div class="shead"><div class="grab"></div>
+  <div class="flex items-start justify-between gap-4"><div><p class="text-xs tracking-[.14em] uppercase text-zinc-400 font-bold">도시 선택</p><h3 id="cityTitle" class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">어느 도시에서 만나세요?</h3></div>
+  <button type="button" class="fav !static" data-cityclose aria-label="닫기"><iconify-icon icon="solar:close-circle-bold"></iconify-icon></button></div></div>
+  <div class="sbody" id="cityBody"></div></div>
 <div class="toast" id="toast" role="status"><iconify-icon icon="solar:check-circle-bold"></iconify-icon><span></span></div>
 
 <script src="config.js"></script>
-<script src="data.js"></script>
+<script src="cities.js"></script>
 <script>
 (function(){
 const CFG=window.MEETPOINT_CONFIG||{};
-const DATA=(window.PLACES||[]).filter(p=>p&&p.name);
+const CITIES=window.MEETPOINT_CITIES||[];
+let CITY=null,DATA=[];
+const cityName=()=>CITY?CITY.name:"";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -396,8 +411,8 @@ let FAV=new Set(store.get("mp-fav",[]));
 
 const hasGeo=p=>typeof p.lat==="number"&&typeof p.lng==="number";
 const groupMax=p=>{const m=String((p.group||"")+" "+(p.seats||"")).match(/(\d{1,3})\s*(명|인)/g);if(!m)return null;return Math.max(...m.map(x=>parseInt(x)))};
-const naverUrl=p=>"https://map.naver.com/p/search/"+encodeURIComponent("천안 "+p.name);
-const kakaoSearch=p=>"https://map.kakao.com/?q="+encodeURIComponent("천안 "+p.name);
+const naverUrl=p=>"https://map.naver.com/p/search/"+encodeURIComponent(cityName()+" "+p.name);
+const kakaoSearch=p=>"https://map.kakao.com/?q="+encodeURIComponent(cityName()+" "+p.name);
 const kakaoRoad=p=>hasGeo(p)?`https://map.kakao.com/link/roadview/${p.lat},${p.lng}`:kakaoSearch(p);
 const kakaoTo=(name,lat,lng)=>`https://map.kakao.com/link/to/${encodeURIComponent(name)},${lat},${lng}`;
 const meters=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(1)+"km";
@@ -425,20 +440,23 @@ document.addEventListener("pointerdown",e=>{const b=e.target.closest(".press,.bt
 
 /* 지도 공통 */
 function pin(cls,label,pid){const w=document.createElement("div");w.style.cursor="pointer";w.innerHTML=`<div class="mk ${cls}"${pid?` data-pid="${esc(pid)}"`:""}><span>${label}</span></div>`;return w}
-function makeMap(el,opt){if(!ML)return null;try{return new ML.Map(Object.assign({container:el,style:STYLE_FLAT,center:CENTER,zoom:11.3,attributionControl:{compact:true},cooperativeGestures:false},opt||{}))}catch(e){return null}}
+function makeMap(el,opt){if(!ML)return null;try{return new ML.Map(Object.assign({container:el,style:STYLE_FLAT,center:(CITY&&CITY.center)||CENTER,zoom:11.3,attributionControl:{compact:true},cooperativeGestures:false},opt||{}))}catch(e){return null}}
 function noMap(el){el.innerHTML=`<div class="h-full grid place-items-center text-zinc-500 text-sm p-6 text-center">지도를 불러오지 못했습니다. 인터넷 연결을 확인하세요.</div>`}
 
 /* 히어로 지도 */
-let heroMap=null;
+let heroMap=null,heroMks=[];
 function initHero(){
   const el=$("heroMap");heroMap=makeMap(el,{interactive:true,zoom:11});if(!heroMap){noMap(el);return}
-  heroMap.scrollZoom.disable();
+  heroMap.scrollZoom.disable();drawHero(true);
+}
+function drawHero(first){if(!heroMap)return;heroMks.forEach(m=>m.remove());heroMks=[];
   const col={cafe:"#ec5a2c",dinner:"#141821",fine:"#b45309"};
   DATA.filter(hasGeo).forEach(p=>{const d=document.createElement("div");d.className="mk small";d.style.background=col[p.type]||"#6b7280";d.style.width=d.style.height="12px";
-    d.title=p.name;d.addEventListener("click",()=>openSheet(p.id));new ML.Marker({element:d}).setLngLat([p.lng,p.lat]).addTo(heroMap)});
-  heroMap.on("load",()=>{const pts=DATA.filter(hasGeo);if(pts.length){const b=new ML.LngLatBounds();pts.forEach(p=>b.extend([p.lng,p.lat]));heroMap.fitBounds(b,{padding:50,duration:0,maxZoom:13})}
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)heroMap.easeTo({zoom:heroMap.getZoom()+.35,duration:6000})});
-}
+    d.title=p.name;d.addEventListener("click",()=>openSheet(p.id));heroMks.push(new ML.Marker({element:d}).setLngLat([p.lng,p.lat]).addTo(heroMap))});
+  const go=()=>{const pts=DATA.filter(hasGeo);if(pts.length){const b=new ML.LngLatBounds();pts.forEach(p=>b.extend([p.lng,p.lat]));heroMap.fitBounds(b,{padding:50,duration:first?0:1200,maxZoom:13})}
+    else if(CITY)heroMap.flyTo({center:CITY.center,zoom:11});
+    if(first&&!matchMedia("(prefers-reduced-motion: reduce)").matches)heroMap.easeTo({zoom:heroMap.getZoom()+.35,duration:6000})};
+  heroMap.loaded()?go():heroMap.once("load",go)}
 /* 결과 지도 */
 let map=null,markers=[];
 function initMap(){map=makeMap($("map"));if(!map){noMap($("map"));return}map.addControl(new ML.NavigationControl({showCompass:false}),"top-right");map.scrollZoom.disable();
@@ -499,7 +517,7 @@ function renderResult(){const {pool,want,mood,M}=compute();const hits=pool.filte
   $("sumEyebrow").textContent=M.label+(M.party?` · ${S.party}명`:"");$("sumTitle").textContent=mood?`'${mood.t}'이라면 여기부터`:`${M.label} 추천`;
   $("sumDesc").textContent=!pool.length?"":mood?`조건에 딱 맞는 곳 ${hits}곳 · 후보 ${pool.length}곳을 맞는 순서로 정렬했어요`:`성향을 누르면 순위가 바뀝니다 · 후보 ${pool.length}곳`;
   $("nextAlt").hidden=pool.length<4;
-  if(!DATA.length){$("result").innerHTML=`<div class="empty">장소 자료(data.js)를 불러오지 못했습니다.</div>`;drawMarkers([]);return}
+  if(!DATA.length){$("result").innerHTML=`<div class="empty">${CITY?esc(CITY.name)+" 장소 자료를 불러오는 중입니다.":"도시를 골라 주세요."}</div>`;drawMarkers([]);return}
   if(!pool.length){$("result").innerHTML=`<div class="empty"><iconify-icon icon="solar:map-point-search-bold" width="38" class="text-orange-500"></iconify-icon><p class="mt-3">조건에 맞는 곳이 없어요. 동네나 메뉴를 하나 풀어 보세요.</p></div>`;drawMarkers([]);return}
   const [b,...rest]=pool,n=rest.length,off=n?(S.alt*2)%n:0;const alts=n?[rest[off%n],rest[(off+1)%n]].filter((v,i,a)=>v&&a.indexOf(v)===i):[];const others=rest.filter(x=>!alts.includes(x));
   const ordered=[b,...alts,...others];
@@ -610,14 +628,40 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
   if(t.id==="nextAlt"){S.alt++;renderResult();toast("다른 대안 두 곳을 보여 드려요");return}
   if(t.id==="reset"){S.mood=null;S.areas.clear();S.cuis.clear();S.q="";S.alt=0;S.onlyPark=false;$("q").value="";$("onlyPark").checked=false;renderMoods();renderAreas();renderResult();return}
   if(d.open){if(e.target.closest("a"))return;openSheet(d.open)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-open][tabindex],[data-lot]")){e.preventDefault();e.target.click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeCity()}if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-open][tabindex],[data-lot]")){e.preventDefault();e.target.click()}});
 $("sheetBg").addEventListener("click",closeSheet);
 $("q").addEventListener("input",e=>{S.q=e.target.value;S.alt=0;renderResult()});
 $("onlyPark").addEventListener("change",e=>{S.onlyPark=e.target.checked;S.alt=0;renderResult()});
 $("party").addEventListener("input",e=>{S.party=+e.target.value;$("partyOut").textContent=S.party+"명";renderResult()});
-if(window.PLACES_UPDATED)$("updated").textContent="자료 기준일 "+window.PLACES_UPDATED+".";
+/* 도시 */
+window.CITY_DATA=window.CITY_DATA||{};
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function setCityText(){const n=cityName();document.title="미팅포인트 "+n;
+  document.querySelectorAll("[data-cityname]").forEach(el=>el.textContent=n);
+  $("updated").textContent=CITY&&CITY.updated?"자료 기준일 "+CITY.updated+".":""}
+async function loadCity(slug,silent){
+  const c=CITIES.find(x=>x.slug===slug&&x.ready)||CITIES.find(x=>x.ready);if(!c)return;
+  CITY=c;DATA=[];setCityText();renderResult();
+  try{if(!window.CITY_DATA[c.slug])await loadScript(`data/${c.slug}.js?v=${encodeURIComponent(c.updated||"")}`);}catch(e){$("result").innerHTML=`<div class="empty">${esc(c.name)} 자료를 불러오지 못했습니다. 새로 고침해 보세요.</div>`;return}
+  DATA=((window.CITY_DATA[c.slug]||{}).places||[]).filter(p=>p&&p.name);
+  S.mood=null;S.areas.clear();S.cuis.clear();S.alt=0;S.q="";S.fineC="";$("q").value="";
+  store.set("mp-city",c.slug);if(location.hash.slice(1)!==c.slug)history.replaceState(null,"","#"+c.slug);
+  renderStats();renderModes();renderMoods();renderAreas();renderResult();renderFine();renderFavs();drawHero(false);
+  document.querySelectorAll("[data-to]").forEach(el=>{if(el.closest(".in"))countUp(el)});
+  if(!silent)toast(`${c.name} ${DATA.length}곳을 불러왔어요`);closeCity()}
+function renderCityPick(){const groups={};CITIES.forEach(c=>(groups[c.region]=groups[c.region]||[]).push(c));
+  $("cityBody").innerHTML=Object.entries(groups).map(([g,list])=>`<p class="text-xs tracking-[.14em] uppercase text-zinc-400 font-bold mt-6 mb-3">${esc(g)}</p>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${list.map(c=>c.ready?`<button type="button" class="citybtn ${CITY&&CITY.slug===c.slug?"on":""}" data-city="${c.slug}"><b>${esc(c.name)}</b><span>${c.count}곳</span></button>`
+      :`<div class="citybtn off"><b>${esc(c.name)}</b><span>준비 중</span></div>`).join("")}</div>`).join("")}
+function openCity(){renderCityPick();$("cityPick").classList.add("on");$("sheetBg").classList.add("on");document.body.style.overflow="hidden"}
+function closeCity(){if(!$("cityPick").classList.contains("on"))return;$("cityPick").classList.remove("on");if(!$("sheet").classList.contains("on")){$("sheetBg").classList.remove("on");document.body.style.overflow=""}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-city],[data-citypick],[data-cityclose]");if(!b)return;
+  if(b.dataset.city){loadCity(b.dataset.city)}else if(b.dataset.citypick!==undefined){openCity()}else closeCity()});
+$("sheetBg").addEventListener("click",closeCity);
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(CITIES.some(c=>c.slug===h&&c.ready)&&(!CITY||CITY.slug!==h))loadCity(h)});
 
-renderStats();renderModes();renderMoods();renderAreas();initMap();renderResult();renderFine();renderFavs();initHero();observe();
+renderModes();initMap();initHero();observe();
+{const h=location.hash.slice(1);const pick=CITIES.some(c=>c.slug===h&&c.ready)?h:store.get("mp-city","cheonan");loadCity(pick,true)}
 document.querySelectorAll(".tile [data-count]").forEach(el=>io.observe(el.closest(".tile")));
 const showVisible=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){el.classList.add("in");el.querySelectorAll("[data-to]").forEach(countUp)}});requestAnimationFrame(showVisible);setTimeout(showVisible,600);
 })();
