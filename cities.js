@@ -165,9 +165,9 @@ window.MEETPOINT_CITIES=[
    127.03,
    37.18
   ],
-  "ready": false,
-  "count": 0,
-  "updated": ""
+  "ready": true,
+  "count": 100,
+  "updated": "2026-11-29"
  },
  {
   "slug": "bucheon",
