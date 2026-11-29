@@ -23,7 +23,7 @@ window.MEETPOINT_CITIES=[
    36.79
   ],
   "ready": true,
-  "count": 149,
+  "count": 147,
   "updated": "2026-11-29"
  },
  {
@@ -129,6 +129,32 @@ window.MEETPOINT_CITIES=[
   "ready": true,
   "count": 60,
   "updated": "2026-11-29"
+ },
+ {
+  "slug": "yongin",
+  "full": "용인시",
+  "name": "용인",
+  "region": "경기·수도권",
+  "center": [
+   127.18,
+   37.25
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "goyang",
+  "full": "고양시",
+  "name": "고양·일산",
+  "region": "경기·수도권",
+  "center": [
+   126.8,
+   37.66
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
  },
  {
   "slug": "andong",
