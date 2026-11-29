@@ -49,7 +49,7 @@ window.MEETPOINT_CITIES=[
    36.35
   ],
   "ready": true,
-  "count": 60,
+  "count": 100,
   "updated": "2026-11-29"
  },
  {
@@ -217,9 +217,9 @@ window.MEETPOINT_CITIES=[
    127.17,
    37.62
   ],
-  "ready": false,
-  "count": 0,
-  "updated": ""
+  "ready": true,
+  "count": 100,
+  "updated": "2026-11-29"
  },
  {
   "slug": "andong",
