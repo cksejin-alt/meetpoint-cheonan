@@ -580,7 +580,7 @@ function hot(id,on){document.querySelectorAll(`.mk[data-pid="${CSS.escape(id)}"]
 function renderStats(){const v={cafe:0,dinner:0,fine:0,park:0};DATA.forEach(p=>{v[p.type]=(v[p.type]||0)+1;if(pstat(p)==="있음")v.park++});
   document.querySelectorAll("[data-count]").forEach(el=>el.dataset.to=v[el.dataset.count]||0);$("heroCount").textContent=DATA.length;
   const areas=[...new Set(DATA.map(p=>p.area))];const it=areas.map(a=>`<span><iconify-icon icon="solar:map-point-bold"></iconify-icon>${esc(a)} ${DATA.filter(p=>p.area===a).length}곳</span>`).join("");$("marq").innerHTML=it+it}
-function countUp(el){const to=+el.dataset.to||0,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1300);el.textContent=Math.round(to*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function countUp(el){const to=+el.dataset.to||0,t0=performance.now();const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1300));el.textContent=Math.round(to*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 function renderModes(){$("modes").innerHTML=Object.entries(MODES).map(([k,m])=>`<button type="button" class="mode" data-mode="${k}" aria-pressed="${S.mode===k}">
   <span class="mi"><iconify-icon icon="${m.icon}"></iconify-icon></span><span class="cnt">${DATA.filter(p=>p.type===k).length}곳</span><b>${m.label}</b><p>${m.desc}</p>
@@ -654,6 +654,7 @@ function renderFavs(){const list=DATA.filter(p=>FAV.has(p.id));$("favCount").tex
 const msgFor=p=>{const k=pstat(p),lot=(p.lots||[])[0];return `[미팅 장소 안내]\n${p.name}${p.area?` (${p.area})`:""}\n주소: ${p.address||"지도 링크 참고"}${k==="있음"?`\n주차: ${(p.parking&&p.parking.detail)||"가능"}`:lot?`\n주차: ${lot.name} 이용 (걸어서 약 ${walk(lot.dist)})`:""}\n지도: ${naverUrl(p)}`};
 let cur=null,curTab="info",sMap=null,s3d=null,spin=true,spinRaf=0,lastFocus=null;
 function openSheet(id,tab){const p=DATA.find(x=>x.id===id);if(!p)return;cur=p;curTab=tab||"info";lastFocus=document.activeElement;
+  try{if(!(history.state&&history.state.mpSheet))history.pushState({mpSheet:1},"")}catch(e){}
   $("shead").innerHTML=`<div class="grab"></div><div class="flex items-start justify-between gap-4"><div class="min-w-0">
     <div class="flex flex-wrap gap-1.5"><span class="tg">${esc(MODES[p.type]?.label||"")}</span>${p.cuisine&&p.cuisine!=="카페"?`<span class="tg">${esc(p.cuisine)}</span>`:""}<span class="tg">${esc(p.area)}</span></div>
     <h3 id="shName" class="pname text-2xl md:text-3xl mt-2">${esc(p.name)}</h3></div>
@@ -717,7 +718,10 @@ function loadRoadview(p){const run=()=>{try{const el=$("rv");if(!el)return;const
   if(window.kakao&&kakao.maps&&kakao.maps.Roadview)return run();const s=document.createElement("script");s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CFG.kakaoKey)}&autoload=false`;
   s.onload=()=>kakao.maps.load(run);document.head.appendChild(s)}
 const srcHtml=p=>{const all=p.sources||(p.source?[p.source]:[]);return all.length?`<p class="text-xs text-zinc-400 mt-6 break-all">출처: ${all.map(s=>`<a class="underline" href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//,"").slice(0,44))}</a>`).join(" · ")}</p>`:""};
-function closeSheet(){killMaps();$("sheet").classList.remove("on");$("sheetBg").classList.remove("on");document.body.style.overflow="";lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
+function closeSheet(fromPop){const was=$("sheet").classList.contains("on");killMaps();$("sheet").classList.remove("on");$("sheetBg").classList.remove("on");document.body.style.overflow="";lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});
+  if(was&&fromPop!==true&&history.state&&history.state.mpSheet)history.back();if(was&&typeof saveSoon==="function")saveSoon()}
+try{if(history.state&&history.state.mpSheet)history.replaceState(null,"")}catch(e){}
+addEventListener("popstate",()=>{if($("sheet").classList.contains("on"))closeSheet(true)});
 
 function toast(t){const el=$("toast");el.querySelector("span").textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),1800)}
 function copy(text,ok){const fall=()=>{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand("copy")}catch(e){}ta.remove();toast(r?ok:"복사가 막혀 있어요. 문구를 길게 눌러 복사하세요.")};
@@ -768,7 +772,12 @@ async function loadBoard(){const L=$("blist");if(!L)return;
   try{const {posts}=await api("/board?city="+(CITY?CITY.slug:""));$("bCount").textContent=posts.length||"";
     L.innerHTML=posts.length?posts.map(postHtml).join(""):'<div class="empty">아직 글이 없습니다. 첫 추천을 남겨 주세요.</div>'}
   catch(e){L.innerHTML='<div class="empty">게시판을 잠시 열 수 없습니다. 조금 뒤 다시 시도해 주세요.</div>'}}
-function setKind(k){bKind=k;document.querySelectorAll("[data-bkind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bkind===k))}
+function setKind(k){bKind=k;document.querySelectorAll("[data-bkind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bkind===k));saveDraft()}
+/* 쓰던 글 기억 */
+const DF=["bPlace","bArea","bText","bNick"],DK="mp-draft";
+function saveDraft(){if(!$("bText"))return;const d={kind:bKind,pid:$("bPlaceId").value};DF.forEach(k=>d[k]=$(k).value);store.set(DK,d)}
+DF.forEach(k=>$(k)&&$(k).addEventListener("input",saveDraft));
+const DRAFT=(()=>{const d=store.get(DK,null);if(!d||!(d.bText||d.bPlace))return null;DF.forEach(k=>{if(d[k])$(k).value=d[k]});if(d.pid)$("bPlaceId").value=d.pid;if(d.kind){bKind=d.kind;document.querySelectorAll("[data-bkind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bkind===d.kind))}return d})();
 function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(im.width,im.height));
   const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   let q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>600000&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}ok(d)};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
@@ -844,8 +853,35 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-city],[dat
 $("sheetBg").addEventListener("click",closeCity);
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(CITIES.some(c=>c.slug===h&&c.ready)&&(!CITY||CITY.slug!==h))loadCity(h)});
 
+/* 이어서 보기 */
+const RK="mp-resume";let resuming=true,svT=0;try{history.scrollRestoration="manual"}catch(e){}
+function saveResume(){if(!CITY||resuming)return;const sh=$("sheet").classList.contains("on")&&cur;
+  store.set(RK,{city:CITY.slug,mode:S.mode,mood:S.mood,areas:[...S.areas],cuis:[...S.cuis],q:S.q,party:S.party,onlyPark:S.onlyPark,fineC:S.fineC,open:sh?cur.id:null,tab:sh?curTab:null,y:Math.round(scrollY),t:Date.now()})}
+const saveSoon=()=>{clearTimeout(svT);svT=setTimeout(saveResume,350)};
+["click","input","change"].forEach(ev=>document.addEventListener(ev,saveSoon,true));
+addEventListener("scroll",saveSoon,{passive:true});addEventListener("pagehide",saveResume);
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveResume()});
+function resumeBar(msg){const b=document.createElement("div");b.id="resumeBar";b.setAttribute("role","status");
+  b.style.cssText="position:fixed;left:16px;right:16px;margin:0 auto;width:max-content;max-width:calc(100% - 32px);bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:12px;line-height:1.35;background:#141821;color:#fff;border-radius:22px;padding:10px 10px 10px 18px;font-size:14.5px;font-weight:600;box-shadow:0 14px 34px -12px rgba(20,24,33,.5);word-break:keep-all;transition:opacity .3s,transform .3s";
+  b.innerHTML='<span>'+msg+'</span><button type="button" id="resumeReset" style="flex:none;border:0;border-radius:999px;background:#ec5a2c;color:#fff;font-weight:800;font-size:14px;padding:8px 14px">처음부터</button>';
+  document.body.appendChild(b);const hide=()=>{b.style.opacity="0";b.style.transform="translateY(12px)";setTimeout(()=>b.remove(),320)};const ht=setTimeout(hide,8000);
+  $("resumeReset").onclick=()=>{clearTimeout(ht);store.set(RK,null);closeSheet();S.mood=null;S.areas.clear();S.cuis.clear();S.q="";S.alt=0;S.onlyPark=false;S.fineC="";$("q").value="";$("onlyPark").checked=false;
+    renderMoods();renderAreas();renderResult();renderFine();scrollTo({top:0,behavior:"smooth"});hide();track("버튼:처음부터")}}
+function resume(){const r=store.get(RK,null);
+  const ok=r&&CITY&&r.city===CITY.slug&&Date.now()-r.t<14*864e5&&(r.mood||(r.areas||[]).length||(r.cuis||[]).length||r.q||r.onlyPark||r.fineC||r.open||r.y>300);
+  if(!ok){resuming=false;if(DRAFT)resumeBar("쓰던 게시판 글이 남아 있어요");return}
+  resuming=true;
+  if(MODES[r.mode]&&r.mode!==S.mode){S.mode=r.mode;store.set("mp-mode",S.mode);document.querySelectorAll("#modes .mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode))}
+  const M=MODES[S.mode];S.mood=M.moods.some(m=>m.id===r.mood)?r.mood:null;
+  S.areas.clear();(r.areas||[]).forEach(a=>S.areas.add(a));S.cuis.clear();(r.cuis||[]).forEach(c=>S.cuis.add(c));
+  S.q=r.q||"";$("q").value=S.q;S.onlyPark=!!r.onlyPark;$("onlyPark").checked=S.onlyPark;S.fineC=r.fineC||"";
+  if(r.party){S.party=+r.party;$("party").value=S.party;$("partyOut").textContent=S.party+"명"}
+  renderMoods();renderAreas();renderResult();renderFine();
+  setTimeout(()=>{scrollTo({top:r.y||0,behavior:"instant"});if(r.open&&DATA.some(p=>p.id===r.open))openSheet(r.open,r.tab||"info");
+    resuming=false;resumeBar("지난번 보던 곳에서 이어서 열었어요"+(DRAFT?"<br><small style=\"opacity:.75\">쓰던 게시판 글도 남아 있어요</small>":""));track("이어보기")},120)}
+
 renderModes();initMap();initHero();observe();
-{const h=location.hash.slice(1);const pick=CITIES.some(c=>c.slug===h&&c.ready)?h:store.get("mp-city","cheonan");loadCity(pick,true)}
+{const h=location.hash.slice(1);const pick=CITIES.some(c=>c.slug===h&&c.ready)?h:store.get("mp-city","cheonan");loadCity(pick,true).then(resume,()=>{resuming=false})}
 document.querySelectorAll(".tile [data-count]").forEach(el=>io.observe(el.closest(".tile")));
 const showVisible=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){el.classList.add("in");el.querySelectorAll("[data-to]").forEach(countUp)}});requestAnimationFrame(showVisible);setTimeout(showVisible,600);
 })();
