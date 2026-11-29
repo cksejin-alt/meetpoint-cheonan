@@ -75,8 +75,8 @@ window.MEETPOINT_CITIES=[
    36.99
   ],
   "ready": true,
-  "count": 54,
-  "updated": "2026-11-29"
+  "count": 100,
+  "updated": "2026-11-30"
  },
  {
   "slug": "seoul",
