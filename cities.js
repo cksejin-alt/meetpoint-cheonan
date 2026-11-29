@@ -139,9 +139,9 @@ window.MEETPOINT_CITIES=[
    127.18,
    37.25
   ],
-  "ready": false,
-  "count": 0,
-  "updated": ""
+  "ready": true,
+  "count": 99,
+  "updated": "2026-11-29"
  },
  {
   "slug": "goyang",
@@ -155,6 +155,32 @@ window.MEETPOINT_CITIES=[
   "ready": true,
   "count": 100,
   "updated": "2026-11-29"
+ },
+ {
+  "slug": "hwaseong",
+  "full": "화성시",
+  "name": "화성·동탄",
+  "region": "경기·수도권",
+  "center": [
+   127.03,
+   37.18
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "bucheon",
+  "full": "부천시",
+  "name": "부천",
+  "region": "경기·수도권",
+  "center": [
+   126.78,
+   37.5
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
  },
  {
   "slug": "andong",
