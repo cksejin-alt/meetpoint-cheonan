@@ -101,8 +101,8 @@ window.MEETPOINT_CITIES=[
    37.27
   ],
   "ready": true,
-  "count": 60,
-  "updated": "2026-11-29"
+  "count": 100,
+  "updated": "2026-11-30"
  },
  {
   "slug": "seongnam",
