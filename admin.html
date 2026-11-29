@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>미팅포인트 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#141821;--mute:#5b6270;--line:#e3e6eb;--acc:#ec5a2c;--park:#2563eb;--ok:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;word-break:keep-all}
+.wrap{max-width:900px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 60px}
+h1{font-size:24px;margin:0 0 6px}p.s{color:var(--mute);margin:0 0 20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-width:0}
+button{font:inherit;font-weight:700;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}button.warn{color:#b91c1c}
+.post{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;display:flex;gap:14px}
+.post.hid{opacity:.5}.post img{width:120px;height:120px;object-fit:cover;border-radius:12px;flex:none}
+.meta{font-size:13px;color:var(--mute)}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#fff0e9;color:#c8431a;margin-right:6px}
+#msg{margin-left:auto;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>미팅포인트 관리</h1>
+  <p class="s">게시판 글 숨기기, 제보 사진 승인, 장소 대표사진 지정. 관리 비밀번호는 이 브라우저 창을 닫으면 지워집니다.</p>
+  <form class="bar" id="login">
+    <input id="key" type="password" placeholder="관리 비밀번호 (Cloudflare ADMIN_KEY)" autocomplete="current-password" style="flex:1 1 240px" aria-label="관리 비밀번호">
+    <select id="filter" aria-label="보기"><option value="all">전체 글</option><option value="photo">사진 승인 대기</option><option value="hidden">숨긴 글</option></select>
+    <button class="pri" type="submit">불러오기</button><span id="msg"></span>
+  </form>
+  <div id="list"></div>
+</div>
+<script src="config.js"></script>
+<script>
+const API=((window.MEETPOINT_CONFIG||{}).apiBase||"").replace(/\/$/,"");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let KEY="",POSTS=[];
+try{KEY=sessionStorage.getItem("mp-admin")||""}catch(e){}
+if(KEY)$("key").value=KEY;
+async function call(body){const r=await fetch(API+"/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:KEY,...body})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"오류 "+r.status);return j}
+function render(){const f=$("filter").value;
+  const list=POSTS.filter(p=>f==="all"||(f==="photo"&&p.photo==="pending")||(f==="hidden"&&p.hidden));
+  $("list").innerHTML=list.length?list.map(p=>`<div class="post ${p.hidden?"hid":""}">${p.photoUrl?`<img src="${esc(p.photoUrl)}" alt="">`:""}
+    <div style="flex:1;min-width:0"><div><span class="tag">${esc(p.kind)}</span><b>${esc(p.place||"(이름 없음)")}</b> <span class="meta">${esc(p.area)} · ${esc(p.city)} · ${new Date(p.t).toLocaleString("ko-KR")}</span></div>
+    <p style="margin:8px 0;white-space:pre-line">${esc(p.text)}</p><div class="meta">${esc(p.nick)} · 좋아요 ${p.likes||0}${p.placeId?" · 장소 id "+esc(p.placeId):""}${p.photo?" · 사진 "+(p.photo==="ok"?"공개 중":"승인 대기"):""}</div>
+    <div class="acts">${p.hidden?`<button data-a="show" data-id="${p.id}">다시 보이기</button>`:`<button class="warn" data-a="hide" data-id="${p.id}">숨기기</button>`}
+      ${p.photo==="pending"?`<button class="ok" data-a="approvePhoto" data-id="${p.id}">사진 공개</button><button class="warn" data-a="rejectPhoto" data-id="${p.id}">사진 삭제</button>`:""}
+      ${p.photo==="ok"?`<button data-a="setPlacePhoto" data-id="${p.id}" data-pid="${esc(p.placeId)}">이 사진을 장소 대표사진으로</button>`:""}</div></div></div>`).join(""):`<p class="s" style="margin-top:16px">해당하는 글이 없습니다.</p>`}
+async function load(){$("msg").textContent="불러오는 중…";try{POSTS=(await call({action:"list"})).posts;$("msg").textContent=`글 ${POSTS.length}개 · 사진 대기 ${POSTS.filter(p=>p.photo==="pending").length}개`;render()}catch(e){$("msg").textContent=e.message;$("list").innerHTML=""}}
+$("login").addEventListener("submit",e=>{e.preventDefault();KEY=$("key").value.trim();try{sessionStorage.setItem("mp-admin",KEY)}catch(_){};if(!API){$("msg").textContent="config.js에 apiBase가 없습니다";return}load()});
+$("filter").addEventListener("change",render);
+$("list").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;let placeId=b.dataset.pid||"";
+  if(a==="setPlacePhoto"&&!placeId){b.insertAdjacentHTML("afterend",`<input id="pid-${b.dataset.id}" placeholder="장소 id (예: c01)" style="width:140px"><button data-a="setPlacePhoto2" data-id="${b.dataset.id}">지정</button>`);b.remove();return}
+  if(a==="setPlacePhoto2"){placeId=($("pid-"+b.dataset.id)||{}).value||"";if(!placeId)return}
+  b.disabled=true;try{await call({action:a==="setPlacePhoto2"?"setPlacePhoto":a,id:b.dataset.id,placeId});$("msg").textContent="처리했습니다";await load()}catch(err){$("msg").textContent=err.message;b.disabled=false}});
+</script>
+</body>
+</html>
