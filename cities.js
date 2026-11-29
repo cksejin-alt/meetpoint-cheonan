@@ -36,7 +36,7 @@ window.MEETPOINT_CITIES=[
    36.63
   ],
   "ready": true,
-  "count": 60,
+  "count": 100,
   "updated": "2026-11-29"
  },
  {
@@ -207,6 +207,19 @@ window.MEETPOINT_CITIES=[
   "ready": true,
   "count": 100,
   "updated": "2026-11-29"
+ },
+ {
+  "slug": "namyangju",
+  "full": "남양주시",
+  "name": "남양주·구리",
+  "region": "경기·수도권",
+  "center": [
+   127.17,
+   37.62
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
  },
  {
   "slug": "andong",
