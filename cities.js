@@ -11,7 +11,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 64,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "asan",
@@ -24,7 +24,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "cheongju",
@@ -37,7 +37,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "daejeon",
@@ -50,7 +50,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "sejong",
@@ -63,7 +63,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "pyeongtaek",
@@ -76,7 +76,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 54,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "seoul",
@@ -89,7 +89,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "suwon",
@@ -102,7 +102,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "seongnam",
@@ -115,7 +115,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "incheon",
@@ -128,7 +128,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
  },
  {
   "slug": "busan",
