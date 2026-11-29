@@ -183,6 +183,32 @@ window.MEETPOINT_CITIES=[
   "updated": "2026-11-29"
  },
  {
+  "slug": "anyang",
+  "full": "안양시",
+  "name": "안양·평촌·군포·의왕",
+  "region": "경기·수도권",
+  "center": [
+   126.95,
+   37.38
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
+  "slug": "ansan",
+  "full": "안산시",
+  "name": "안산",
+  "region": "경기·수도권",
+  "center": [
+   126.83,
+   37.32
+  ],
+  "ready": false,
+  "count": 0,
+  "updated": ""
+ },
+ {
   "slug": "andong",
   "full": "안동시",
   "name": "안동권",
