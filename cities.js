@@ -131,6 +131,19 @@ window.MEETPOINT_CITIES=[
   "updated": "2026-11-29"
  },
  {
+  "slug": "andong",
+  "full": "안동시",
+  "name": "안동권",
+  "region": "영남권",
+  "center": [
+   128.73,
+   36.57
+  ],
+  "ready": true,
+  "count": 100,
+  "updated": "2026-11-29"
+ },
+ {
   "slug": "busan",
   "full": "부산광역시",
   "name": "부산",
