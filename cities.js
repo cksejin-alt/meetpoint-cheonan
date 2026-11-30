@@ -11,7 +11,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 149,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "asan",
@@ -24,7 +24,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 147,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "cheongju",
@@ -37,7 +37,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "daejeon",
@@ -50,7 +50,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "sejong",
@@ -88,8 +88,8 @@ window.MEETPOINT_CITIES=[
    37.56
   ],
   "ready": true,
-  "count": 60,
-  "updated": "2026-11-29"
+  "count": 99,
+  "updated": "2026-12-01"
  },
  {
   "slug": "suwon",
@@ -128,7 +128,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 60,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "yongin",
@@ -141,7 +141,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 99,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "goyang",
@@ -154,7 +154,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "hwaseong",
@@ -167,7 +167,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "bucheon",
@@ -180,7 +180,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "anyang",
@@ -193,7 +193,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 99,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "ansan",
@@ -206,7 +206,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "namyangju",
@@ -219,7 +219,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "andong",
@@ -232,7 +232,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-11-29"
+  "updated": "2026-11-30"
  },
  {
   "slug": "busan",
