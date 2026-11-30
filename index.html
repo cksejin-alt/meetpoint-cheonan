@@ -887,5 +887,6 @@ document.querySelectorAll(".tile [data-count]").forEach(el=>io.observe(el.closes
 const showVisible=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){el.classList.add("in");el.querySelectorAll("[data-to]").forEach(countUp)}});requestAnimationFrame(showVisible);setTimeout(showVisible,600);
 })();
 </script>
+<script src="https://cksejin-alt.github.io/card-news/track/sytrack.js" data-tool="5" data-role="fc" defer></script>
 </body>
 </html>
