@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="미팅포인트">
 <meta property="og:title" content="오늘 고객, 어디서 만날까? | 미팅포인트">
-<meta property="og:description" content="미팅 카페·회식·접대 장소를 주차까지 30초 만에 고릅니다. 천안·아산·청주·대전·세종·평택·서울·수원·성남·인천·용인·고양·화성·부천·안양·안산·남양주·구리·안동">
+<meta property="og:description" content="미팅 카페·회식·접대 장소를 주차까지 30초 만에 고릅니다. 천안·아산·청주·대전·세종·평택·서울·수원·성남·인천·용인·고양·화성·부천·안양·안산·남양주·구리·안동·부산·대구·광주">
 <meta property="og:url" content="https://cksejin-alt.github.io/meetpoint-cheonan/">
 <meta property="og:image" content="https://cksejin-alt.github.io/meetpoint-cheonan/og.png">
 <meta property="og:image:width" content="1200">
@@ -155,6 +155,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
 .chip:hover{border-color:var(--ink);transform:translateY(-1px)}
 .chip .n{font-family:'Outfit';font-weight:700;font-size:11.5px;color:var(--dim);background:var(--bg);border-radius:999px;padding:1px 7px}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 8px 18px -8px rgba(20,24,33,.5)}
+.chip.near{border-color:#ec5a2c;color:#c2410c;font-weight:700}.chip.near[aria-pressed="true"]{background:#ec5a2c;border-color:#ec5a2c;color:#fff}
 .chip[aria-pressed="true"] .n{background:rgba(255,255,255,.16);color:#fff}
 .chip:active{transform:scale(.96)}
 .mood{flex-direction:column;align-items:flex-start;gap:2px;border-radius:18px;padding:12px 16px;text-align:left}
@@ -374,6 +375,8 @@ button.citybtn:hover{border-color:var(--ink);transform:translateY(-2px);box-shad
         </div>
         <div class="lg:col-span-5 rv" style="--i:1">
           <div class="step"><em>3</em><div><h3>동네</h3><small>고객 위치 근처로</small></div></div>
+          <button type="button" class="chip near mb-3" id="nearBtn" aria-pressed="false"><iconify-icon icon="solar:gps-bold"></iconify-icon><span id="nearTxt">내 위치에서 가까운 곳</span></button>
+          <p class="text-xs text-zinc-500 -mt-1 mb-3" id="nearMsg">위치는 이 휴대폰 안에서만 거리 계산에 쓰고, 어디에도 보내거나 저장하지 않아요.</p>
           <div class="flex flex-wrap gap-2" id="areas"></div>
           <label class="field mt-5"><iconify-icon icon="solar:magnifer-linear" class="text-zinc-400"></iconify-icon><input id="q" type="search" placeholder="가게 이름, 메모 검색 (예: 오마카세, 콘센트)" aria-label="검색"></label>
           <label class="mt-4 flex items-center gap-3 text-sm font-semibold cursor-pointer select-none"><input id="onlyPark" type="checkbox" class="w-5 h-5 accent-blue-600"> 자체 주차 확인된 곳만 보기</label>
@@ -508,7 +511,7 @@ const MODES={
       {id:"park",t:"주차·발렛",s:"VIP 동선",want:["주차"],icon:"solar:wheel-bold"}]}
 };
 const CUIS_ICON={"고기":"solar:fire-bold","한식":"solar:bowl-spoon-bold","해산물":"solar:water-bold","중식":"solar:chopsticks-bold","일식":"solar:chef-hat-minimalistic-bold","양식":"solar:wineglass-bold","주점":"solar:bottle-bold","카페":"solar:cup-hot-bold"};
-const S={mode:store.get("mp-mode","cafe"),mood:null,areas:new Set(),cuis:new Set(),q:"",party:12,alt:0,fineC:"",onlyPark:false};
+const S={mode:store.get("mp-mode","cafe"),mood:null,areas:new Set(),cuis:new Set(),q:"",party:12,alt:0,fineC:"",onlyPark:false,near:null};
 if(!MODES[S.mode])S.mode="cafe";
 let FAV=new Set(store.get("mp-fav",[]));
 
@@ -600,7 +603,26 @@ function compute(){const M=MODES[S.mode],mood=M.moods.find(m=>m.id===S.mood),wan
   if(M.party)pool=pool.filter(p=>{const g=groupMax(p);return g===null||g>=S.party});
   pool=pool.map(p=>{const t=p.tags||[],hit=want.every(w=>t.includes(w));let s=want.filter(w=>t.includes(w)).length*10+Math.min(t.length,6)*.5+(p.note?.5:0)+(FAV.has(p.id)?3:0)+(pstat(p)==="있음"?.6:0)+(hasGeo(p)?.3:0);
     if(M.party&&groupMax(p)!==null)s+=1.5;return {p,s,hit}});
+  if(S.near){pool=pool.filter(x=>hasGeo(x.p)).map(x=>(x.d=kmTo(S.near,x.p),x)).sort((a,b)=>a.d-b.d);const close=pool.filter(x=>x.d<=NEAR_KM);pool=close.length>=3?close:pool.slice(0,15);
+    pool.sort((a,b)=>(b.hit-a.hit)||(a.d-b.d));return {pool,want,mood,M}}
   pool.sort((a,b)=>(b.hit-a.hit)||(b.s-a.s)||a.p.name.localeCompare(b.p.name,"ko"));return {pool,want,mood,M}}
+const NEAR_KM=5;
+function kmTo(a,p){const r=x=>x*Math.PI/180,h=Math.sin(r(p.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(p.lat))*Math.sin(r(p.lng-a.lng)/2)**2;return 6371*2*Math.asin(Math.sqrt(h))}
+const fmtKm=d=>d<1?Math.max(50,Math.round(d*1000/50)*50)+"m":d.toFixed(1)+"km";
+function nearOff(){S.near=null;$("nearBtn").setAttribute("aria-pressed","false");$("nearTxt").textContent="내 위치에서 가까운 곳"}
+function nearFind(){if(S.near){nearOff();renderAreas();renderResult();return}
+  if(!navigator.geolocation){toast("이 인터넷 창은 위치 찾기를 지원하지 않아요");return}
+  $("nearTxt").textContent="위치 찾는 중…";
+  navigator.geolocation.getCurrentPosition(async pos=>{const me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    const ready=CITIES.filter(c=>c.ready&&c.center).map(c=>({c,d:kmTo(me,{lat:c.center[1],lng:c.center[0]})})).sort((a,b)=>a.d-b.d);
+    if(!ready.length||ready[0].d>60){nearOff();toast("근처 도시 자료가 아직 없어요");return}
+    if(!CITY||ready[0].c.slug!==CITY.slug){const curD=CITY&&CITY.center?kmTo(me,{lat:CITY.center[1],lng:CITY.center[0]}):1e9;if(ready[0].d+5<curD)await loadCity(ready[0].c.slug,true)}
+    S.near=me;S.areas.clear();S.alt=0;$("nearBtn").setAttribute("aria-pressed","true");$("nearTxt").textContent="내 위치 근처 켜짐 (끄기)";
+    renderAreas();renderResult();track("버튼:내위치");
+    const {pool}=compute();toast(pool.length?`${CITY.name}에서 가까운 순으로 ${pool.length}곳`:"가까운 곳을 찾지 못했어요")},
+  err=>{nearOff();toast(err.code===1?"위치 권한을 허용해야 쓸 수 있어요 (휴대폰 설정에서 허용)":"위치를 찾지 못했어요. 잠시 뒤 다시 눌러 보세요")},
+  {enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+$("nearBtn").addEventListener("click",e=>{e.preventDefault();nearFind()});
 /* 카드 오른쪽 위 사진: 허락받은 사진(photo)이 있으면 그것, 없으면 위치 지도 사진 */
 function thumbHtml(p){
   const favBtn=`<button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${FAV.has(p.id)}" aria-label="단골 표시"><iconify-icon icon="${FAV.has(p.id)?"solar:star-bold":"solar:star-linear"}"></iconify-icon></button>`;
@@ -610,7 +632,7 @@ function thumbHtml(p){
   const tx=Math.floor(fx),ty=Math.floor(fy),ox=(fx-tx+1)*256,oy=(fy-ty+1)*256;let imgs="";
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)imgs+=`<img src="https://${"abcd"[(tx+dx+ty+dy)&3]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${tx+dx}/${ty+dy}.png" alt="" loading="lazy" decoding="async">`;
   return `<div class="thumb" data-open-tab="${esc(p.id)}|park" role="button" aria-label="${esc(p.name)} 위치 지도"><div class="tiles" style="left:calc(50% - ${ox.toFixed(1)}px);top:calc(50% - ${oy.toFixed(1)}px)">${imgs}</div><span class="tp"></span><span class="cap">${esc(p.area)}</span>${favBtn}</div>`}
-function pcard(x,rank,want,i){const p=x.p,best=rank===1;const th=rank<=3?thumbHtml(p):null;
+function pcard(x,rank,want,i){const p=x.p,best=rank===1;const dk=typeof x.d==="number"?`<span class="font-bold text-orange-600">여기서 약 ${fmtKm(x.d)}</span>`:"";const th=rank<=3?thumbHtml(p):null;
   const tags=(p.tags||[]).map(t=>`<span class="tg ${want.includes(t)?"hit":""}">${want.includes(t)?'<iconify-icon icon="solar:check-read-linear" class="mr-1"></iconify-icon>':""}${esc(t)}</span>`).join("");
   return `<article class="pcard enter ${best?"best":""}" style="--i:${i}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.name)} 자세히 보기">
     ${th?"":`<button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${FAV.has(p.id)}" aria-label="단골 표시"><iconify-icon icon="${FAV.has(p.id)?"solar:star-bold":"solar:star-linear"}"></iconify-icon></button>`}
@@ -618,7 +640,7 @@ function pcard(x,rank,want,i){const p=x.p,best=rank===1;const th=rank<=3?thumbHt
       <div class="ptop"><div class="min-w-0 flex-1 flex flex-col gap-[11px]">
       <div class="flex items-center gap-3 ${th?"":"pr-12"}">${rank<=3?`<span class="pnum">${rank}</span>`:""}<div class="min-w-0">${best?'<div class="text-[11px] font-extrabold tracking-[.14em] text-orange-600">1순위 추천</div>':rank<=3?'<div class="text-[11px] font-bold tracking-[.14em] text-zinc-400">대안</div>':""}
         <h4 class="pname ${best?"text-2xl md:text-3xl":"text-lg"}">${esc(p.name)}</h4></div></div>
-      <div class="pmeta"><b>${esc(p.area)}</b>${p.cuisine&&p.cuisine!=="카페"?`<span>${esc(p.cuisine)}</span>`:""}<span>${esc(p.address||"")}</span></div>
+      <div class="pmeta">${dk}<b>${esc(p.area)}</b>${p.cuisine&&p.cuisine!=="카페"?`<span>${esc(p.cuisine)}</span>`:""}<span>${esc(p.address||"")}</span></div>
       ${tags?`<div class="flex flex-wrap gap-1.5">${tags}</div>`:""}</div>${th||""}</div>
       ${pkHtml(p)}
       ${p.note&&rank<=3?`<p class="${best?"text-[15px]":"text-sm"} text-zinc-700 leading-relaxed">${esc(p.note)}</p>`:""}
@@ -742,10 +764,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
   if(d.mode){S.mode=d.mode;S.mood=null;S.areas.clear();S.cuis.clear();S.alt=0;store.set("mp-mode",S.mode);document.querySelectorAll("#modes .mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode));renderMoods();renderAreas();renderResult();return}
   if(d.mood){S.mood=S.mood===d.mood?null:d.mood;S.alt=0;renderMoods();renderResult();return}
   if(d.cuis){S.cuis.has(d.cuis)?S.cuis.delete(d.cuis):S.cuis.add(d.cuis);S.alt=0;renderMoods();renderResult();return}
-  if(d.area!==undefined){const a=d.area;if(!a)S.areas.clear();else S.areas.has(a)?S.areas.delete(a):S.areas.add(a);S.alt=0;renderAreas();renderResult();return}
+  if(d.area!==undefined){if(S.near)nearOff();const a=d.area;if(!a)S.areas.clear();else S.areas.has(a)?S.areas.delete(a):S.areas.add(a);S.alt=0;renderAreas();renderResult();return}
   if(d.fc!==undefined){S.fineC=d.fc;renderFine();return}
   if(t.id==="nextAlt"){S.alt++;renderResult();toast("다른 대안 두 곳을 보여 드려요");return}
-  if(t.id==="reset"){S.mood=null;S.areas.clear();S.cuis.clear();S.q="";S.alt=0;S.onlyPark=false;$("q").value="";$("onlyPark").checked=false;renderMoods();renderAreas();renderResult();return}
+  if(t.id==="reset"){nearOff();S.mood=null;S.areas.clear();S.cuis.clear();S.q="";S.alt=0;S.onlyPark=false;$("q").value="";$("onlyPark").checked=false;renderMoods();renderAreas();renderResult();return}
   if(d.open){if(e.target.closest("a"))return;openSheet(d.open)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeCity()}if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-open][tabindex],[data-lot]")){e.preventDefault();e.target.click()}});
 $("sheetBg").addEventListener("click",closeSheet);
@@ -838,7 +860,7 @@ async function loadCity(slug,silent){
   CITY=c;DATA=[];setCityText();renderResult();
   try{if(!window.CITY_DATA[c.slug])await loadScript(`data/${c.slug}.js?v=${encodeURIComponent(c.updated||"")}`);}catch(e){$("result").innerHTML=`<div class="empty">${esc(c.name)} 자료를 불러오지 못했습니다. 새로 고침해 보세요.</div>`;return}
   DATA=((window.CITY_DATA[c.slug]||{}).places||[]).filter(p=>p&&p.name);
-  S.mood=null;S.areas.clear();S.cuis.clear();S.alt=0;S.q="";S.fineC="";$("q").value="";
+  S.mood=null;S.areas.clear();S.cuis.clear();S.alt=0;S.q="";S.fineC="";$("q").value="";nearOff();
   store.set("mp-city",c.slug);if(location.hash.slice(1)!==c.slug)history.replaceState(null,"","#"+c.slug);
   renderStats();renderModes();renderMoods();renderAreas();renderResult();renderFine();renderFavs();drawHero(false);loadBoard();loadPlacePhotos();track("도시:"+c.name);
   document.querySelectorAll("[data-to]").forEach(el=>{if(el.closest(".in"))countUp(el)});
@@ -866,7 +888,7 @@ function resumeBar(msg){const b=document.createElement("div");b.id="resumeBar";b
   b.style.cssText="position:fixed;left:16px;right:16px;margin:0 auto;width:max-content;max-width:calc(100% - 32px);bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:12px;line-height:1.35;background:#141821;color:#fff;border-radius:22px;padding:10px 10px 10px 18px;font-size:14.5px;font-weight:600;box-shadow:0 14px 34px -12px rgba(20,24,33,.5);word-break:keep-all;transition:opacity .3s,transform .3s";
   b.innerHTML='<span>'+msg+'</span><button type="button" id="resumeReset" style="flex:none;border:0;border-radius:999px;background:#ec5a2c;color:#fff;font-weight:800;font-size:14px;padding:8px 14px">처음부터</button>';
   document.body.appendChild(b);const hide=()=>{b.style.opacity="0";b.style.transform="translateY(12px)";setTimeout(()=>b.remove(),320)};const ht=setTimeout(hide,8000);
-  $("resumeReset").onclick=()=>{clearTimeout(ht);store.set(RK,null);closeSheet();S.mood=null;S.areas.clear();S.cuis.clear();S.q="";S.alt=0;S.onlyPark=false;S.fineC="";$("q").value="";$("onlyPark").checked=false;
+  $("resumeReset").onclick=()=>{clearTimeout(ht);nearOff();store.set(RK,null);closeSheet();S.mood=null;S.areas.clear();S.cuis.clear();S.q="";S.alt=0;S.onlyPark=false;S.fineC="";$("q").value="";$("onlyPark").checked=false;
     renderMoods();renderAreas();renderResult();renderFine();scrollTo({top:0,behavior:"smooth"});hide();track("버튼:처음부터")}}
 function resume(){const r=store.get(RK,null);
   const ok=r&&CITY&&r.city===CITY.slug&&Date.now()-r.t<14*864e5&&(r.mood||(r.areas||[]).length||(r.cuis||[]).length||r.q||r.onlyPark||r.fineC||r.open||r.y>300);
