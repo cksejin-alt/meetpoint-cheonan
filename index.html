@@ -294,6 +294,19 @@ button.citybtn:hover{border-color:var(--ink);transform:translateY(-2px);box-shad
 .marq iconify-icon{color:var(--acc)}
 @keyframes marq{to{transform:translateX(-50%)}}
 :focus-visible{outline:3px solid rgba(236,90,44,.55);outline-offset:3px;border-radius:12px}
+.nearHero{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:12px;padding:10px 24px 10px 12px;border-radius:999px;font-weight:800;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,#ff7a45,#ec5a2c 55%,#d9451a);min-height:62px;box-shadow:0 14px 30px -10px rgba(236,90,44,.75);animation:nearGlow 1.8s ease-in-out infinite;border:0;cursor:pointer;text-align:left;line-height:1.2}
+.nearHero .gi{flex:none;width:42px;height:42px;border-radius:999px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:22px;animation:ping 1.8s infinite}
+.nearHero small{display:block;font-size:12px;font-weight:600;opacity:.9}
+.nearHero::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:nearShine 2.6s ease-in-out infinite}
+.nearHero[aria-pressed="true"]{animation:none;background:#141821}.nearHero[aria-pressed="true"]::after{display:none}
+@keyframes nearGlow{0%,100%{box-shadow:0 14px 30px -10px rgba(236,90,44,.75),0 0 0 0 rgba(236,90,44,.45)}50%{box-shadow:0 14px 30px -10px rgba(236,90,44,.75),0 0 0 12px rgba(236,90,44,0)}}
+@keyframes nearShine{0%{left:-60%}55%,100%{left:130%}}
+.nearFab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:45;display:inline-flex;align-items:center;gap:8px;padding:0 18px 0 14px;height:54px;border-radius:999px;border:0;cursor:pointer;
+  background:#ec5a2c;color:#fff;font-weight:800;font-size:15px;box-shadow:0 12px 26px -8px rgba(236,90,44,.8);transform:translateY(20px) scale(.9);opacity:0;pointer-events:none;transition:all .45s var(--ease);animation:nearGlow 2.2s ease-in-out infinite}
+.nearFab iconify-icon{font-size:22px}.nearFab.show{opacity:1;transform:none;pointer-events:auto}.nearFab[aria-pressed="true"]{background:#141821;animation:none}
+body.sheet-open .nearFab{opacity:0;pointer-events:none}
+@media (min-width:1024px){.nearFab{bottom:28px;right:28px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none;filter:none}}
 </style>
 </head>
@@ -321,6 +334,9 @@ button.citybtn:hover{border-color:var(--ink);transform:translateY(-2px);box-shad
           오늘 만날 곳,<br><span class="rot" id="rot"><span>조용한 상담 카페</span><span class="wait">자리 넉넉한 카페</span><span class="wait">30명 회식 룸</span><span class="wait">접대 한정식</span></span><br>
           <span class="hl">주차까지</span> 30초면 정합니다
         </h1>
+        <div class="rv mt-7" style="--i:2">
+          <button type="button" class="nearHero press w-full sm:w-auto" id="nearHero" aria-pressed="false"><span class="gi"><iconify-icon icon="solar:gps-bold"></iconify-icon></span><span><span id="nearHeroTxt">내 위치에서 가까운 곳 찾기</span><small>지금 있는 곳 근처 카페·식당을 가까운 순으로</small></span></button>
+        </div>
         <p class="rv mt-6 text-lg text-zinc-600 leading-relaxed max-w-[50ch]" style="--i:2">
           자리 성향만 고르면 1순위와 대안 두 곳을 지도에 바로 찍어 드립니다. 누르면 주차장 위치, 360° 로드뷰, 사진, 고객에게 보낼 안내 문구까지 한 화면에 나옵니다.
         </p>
@@ -474,6 +490,7 @@ button.citybtn:hover{border-color:var(--ink);transform:translateY(-2px);box-shad
   <div class="flex items-start justify-between gap-4"><div><p class="text-xs tracking-[.14em] uppercase text-zinc-400 font-bold">도시 선택</p><h3 id="cityTitle" class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">어느 도시에서 만나세요?</h3></div>
   <button type="button" class="fav !static" data-cityclose aria-label="닫기"><iconify-icon icon="solar:close-circle-bold"></iconify-icon></button></div></div>
   <div class="sbody" id="cityBody"></div></div>
+<button type="button" class="nearFab press" id="nearFab" aria-pressed="false" aria-label="내 위치에서 가까운 곳 찾기"><iconify-icon icon="solar:gps-bold"></iconify-icon><span id="nearFabTxt">내 위치에서 찾기</span></button>
 <div class="toast" id="toast" role="status"><iconify-icon icon="solar:check-circle-bold"></iconify-icon><span></span></div>
 
 <script src="config.js"></script>
@@ -609,20 +626,28 @@ function compute(){const M=MODES[S.mode],mood=M.moods.find(m=>m.id===S.mood),wan
 const NEAR_KM=5;
 function kmTo(a,p){const r=x=>x*Math.PI/180,h=Math.sin(r(p.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(p.lat))*Math.sin(r(p.lng-a.lng)/2)**2;return 6371*2*Math.asin(Math.sqrt(h))}
 const fmtKm=d=>d<1?Math.max(50,Math.round(d*1000/50)*50)+"m":d.toFixed(1)+"km";
-function nearOff(){S.near=null;$("nearBtn").setAttribute("aria-pressed","false");$("nearTxt").textContent="내 위치에서 가까운 곳"}
-function nearFind(){if(S.near){nearOff();renderAreas();renderResult();return}
+function nearUI(on,busy){const t=busy?"위치 찾는 중…":on?"내 위치 근처 켜짐 (끄기)":"내 위치에서 가까운 곳";
+  [["nearBtn","nearTxt",t],["nearHero","nearHeroTxt",busy?t:on?"내 위치 근처 보는 중":"내 위치에서 가까운 곳 찾기"],["nearFab","nearFabTxt",busy?"찾는 중…":on?"근처 보는 중":"내 위치에서 찾기"]].forEach(([b,x,txt])=>{const e=$(b);if(!e)return;e.setAttribute("aria-pressed",String(!!on));$(x).textContent=txt})}
+function nearOff(){S.near=null;nearUI(false)}
+function nearFind(go){if(S.near&&!go){nearOff();renderAreas();renderResult();return}if(S.near&&go){nearScroll();return}
   if(!navigator.geolocation){toast("이 인터넷 창은 위치 찾기를 지원하지 않아요");return}
-  $("nearTxt").textContent="위치 찾는 중…";
+  nearUI(false,true);
   navigator.geolocation.getCurrentPosition(async pos=>{const me={lat:pos.coords.latitude,lng:pos.coords.longitude};
     const ready=CITIES.filter(c=>c.ready&&c.center).map(c=>({c,d:kmTo(me,{lat:c.center[1],lng:c.center[0]})})).sort((a,b)=>a.d-b.d);
     if(!ready.length||ready[0].d>60){nearOff();toast("근처 도시 자료가 아직 없어요");return}
     if(!CITY||ready[0].c.slug!==CITY.slug){const curD=CITY&&CITY.center?kmTo(me,{lat:CITY.center[1],lng:CITY.center[0]}):1e9;if(ready[0].d+5<curD)await loadCity(ready[0].c.slug,true)}
-    S.near=me;S.areas.clear();S.alt=0;$("nearBtn").setAttribute("aria-pressed","true");$("nearTxt").textContent="내 위치 근처 켜짐 (끄기)";
+    S.near=me;S.areas.clear();S.alt=0;nearUI(true);
     renderAreas();renderResult();track("버튼:내위치");
-    const {pool}=compute();toast(pool.length?`${CITY.name}에서 가까운 순으로 ${pool.length}곳`:"가까운 곳을 찾지 못했어요")},
+    if(go)nearScroll();const {pool}=compute();toast(pool.length?`${CITY.name}에서 가까운 순으로 ${pool.length}곳`:"가까운 곳을 찾지 못했어요")},
   err=>{nearOff();toast(err.code===1?"위치 권한을 허용해야 쓸 수 있어요 (휴대폰 설정에서 허용)":"위치를 찾지 못했어요. 잠시 뒤 다시 눌러 보세요")},
   {enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+function nearScroll(){const el=$("sumTitle");if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-110,behavior:"smooth"})}
 $("nearBtn").addEventListener("click",e=>{e.preventDefault();nearFind()});
+["nearHero","nearFab"].forEach(id=>$(id).addEventListener("click",e=>{e.preventDefault();track("버튼:내위치_"+(id==="nearHero"?"첫화면":"떠있는"));nearFind(true)}));
+(function(){const fab=$("nearFab"),hero=$("nearHero"),near=$("nearBtn");let seen=new Set();
+  const upd=()=>fab.classList.toggle("show",seen.size===0&&scrollY>200);
+  if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));upd()});io.observe(hero);io.observe(near)}
+  addEventListener("scroll",upd,{passive:true});upd()})();
 /* 카드 오른쪽 위 사진: 허락받은 사진(photo)이 있으면 그것, 없으면 위치 지도 사진 */
 function thumbHtml(p){
   const favBtn=`<button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${FAV.has(p.id)}" aria-label="단골 표시"><iconify-icon icon="${FAV.has(p.id)?"solar:star-bold":"solar:star-linear"}"></iconify-icon></button>`;
