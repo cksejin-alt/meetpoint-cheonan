@@ -27,7 +27,7 @@
   var isAndroid=/Android/i.test(ua);
   var tried=false; try{tried=sessionStorage.getItem("mp_ext")==="1";sessionStorage.setItem("mp_ext","1");}catch(e){}
   var go=function(){
-    if(isKakao){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(url);return;}
+    if(isKakao){location.href=(function(u){var m=/Android/i.test(navigator.userAgent)&&u.match(/^(https?):\/\/([^#]*)$/);return m?'intent://'+m[2]+'#Intent;scheme='+m[1]+';package=com.android.chrome;end':'kakaotalk://web/openExternal?url='+encodeURIComponent(u)})(url);return;}
     if(isLine){location.href=url+(url.indexOf("?")<0?"?":"&")+"openExternalBrowser=1";return;}
     if(isAndroid){location.href="intent://"+url.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";}
   };
