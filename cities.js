@@ -206,7 +206,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-12-01"
+  "updated": "2026-12-18"
  },
  {
   "slug": "namyangju",
@@ -269,9 +269,9 @@ window.MEETPOINT_CITIES=[
    129.31,
    35.54
   ],
-  "ready": false,
-  "count": 0,
-  "updated": ""
+  "ready": true,
+  "count": 100,
+  "updated": "2026-12-17"
  },
  {
   "slug": "changwon",
