@@ -337,5 +337,18 @@ window.MEETPOINT_CITIES=[
   "ready": false,
   "count": 0,
   "updated": ""
+ },
+ {
+  "slug": "pohang",
+  "full": "포항시",
+  "name": "포항",
+  "region": "영남권",
+  "center": [
+   129.36,
+   36.03
+  ],
+  "ready": true,
+  "count": 100,
+  "updated": "2026-12-21"
  }
 ];
