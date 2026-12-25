@@ -165,12 +165,13 @@ body{background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sa
 .pcard.best{border-color:var(--acc);box-shadow:0 0 0 4px rgba(236,90,44,.10),var(--shadow-up)}
 .pcard .core{padding:20px;display:flex;flex-direction:column;gap:11px}
 .ptop{display:flex;gap:16px;align-items:flex-start}
-.thumb{position:relative;flex:none;z-index:2;width:var(--ts,96px);height:var(--ts,96px);border-radius:20px;overflow:hidden;background:#e8ecf0;
-  box-shadow:0 0 0 3px #fff,0 10px 24px -8px rgba(20,24,33,.35);transform:rotate(2.5deg);transition:transform .55s var(--ease);cursor:pointer}
-.pcard:hover .thumb{transform:rotate(0) scale(1.05)}
-.thumb .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pcard.best{--ts:132px}
-@media (max-width:640px){.thumb{--ts:84px}.pcard.best{--ts:104px}}
+.pv{position:relative;height:170px;border-radius:1.45rem 1.45rem 0 0;overflow:hidden;background:linear-gradient(100deg,#e8ecf0 35%,#f5f7f9 50%,#e8ecf0 65%) 0 0/250% 100%;cursor:pointer}
+.pcard.best .pv{height:230px}
+@media (max-width:640px){.pcard.best .pv{height:200px}}
+.pv.wait{animation:pvw 1.4s linear infinite}@keyframes pvw{from{background-position:120% 0}to{background-position:-30% 0}}
+@media (prefers-reduced-motion:reduce){.pv.wait{animation:none}}
+.pv .in,.pv img.photo{position:absolute;inset:0;width:100%;height:100%}.pv img.photo{object-fit:cover}.pv .in{pointer-events:none}
+.pv .cap{position:absolute;left:12px;top:12px;z-index:2;padding:5px 11px;border-radius:99px;background:rgba(20,24,33,.78);color:#fff;font-size:13px;font-weight:700;pointer-events:none}
 .pnum{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:'Outfit';font-weight:800;font-size:15px;background:var(--ink);color:#fff}
 .best .pnum{background:var(--acc)}
 .pname{font-weight:800;letter-spacing:-.02em;line-height:1.3;overflow-wrap:anywhere}
@@ -692,19 +693,24 @@ $("nearBtn").addEventListener("click",e=>{e.preventDefault();nearFind()});
   const upd=()=>fab.classList.toggle("show",seen.size===0&&scrollY>120);
   if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));upd()});io.observe(hero);io.observe(near)}
   addEventListener("scroll",upd,{passive:true});upd()})();
-/* 카드 오른쪽 위 사진: 허락받은 사진(photo)이 있을 때만 */
+/* 카드 맨 위 미리보기: 허락받은 사진이 있으면 사진, 없으면 가게 앞 로드뷰 */
 const favBtn=(p,c)=>`<button type="button" class="fav ${c||""}" data-fav="${esc(p.id)}" aria-pressed="${FAV.has(p.id)}" aria-label="단골 표시"><iconify-icon icon="${FAV.has(p.id)?"solar:star-bold":"solar:star-linear"}"></iconify-icon></button>`;
-function thumbHtml(p){const ph=photoOf(p);return ph?`<div class="thumb mt-12" data-open-tab="${esc(p.id)}|view" role="button" aria-label="${esc(p.name)} 사진"><img class="photo" src="${esc(ph)}" alt="${esc(p.name)}" loading="lazy" decoding="async"></div>`:""}
-function pcard(x,rank,want,i){const p=x.p,best=rank===1;const dk=typeof x.d==="number"?`<span class="font-bold text-orange-600">여기서 약 ${fmtKm(x.d)}</span>`:"";const th=rank<=3?thumbHtml(p):"";
+function pvHtml(p){const ph=photoOf(p),rv=!ph&&CFG.kakaoKey&&hasGeo(p);return ph||rv?`<div class="pv ${rv?"wait":""}" data-open-tab="${esc(p.id)}|view" ${rv?`data-rv="${esc(p.id)}"`:""}>${ph?`<img class="photo" src="${esc(ph)}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()">`:""}<span class="cap">${ph?"매장 사진":"가게 앞 거리"}</span></div>`:""}
+/* 화면에 들어온 카드만 켜고, 멀어지면 끈다 (폰 메모리 아끼기) */
+let pvN=0;const pvIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(async({target:t,isIntersecting:on})=>{t.querySelector(".in")?.remove();
+  if(!on){t.classList.add("wait");t.on=0;return}const k=t.on=++pvN,p=DATA.find(x=>x.id===t.dataset.rv),box=document.createElement("div");box.className="in";t.prepend(box);
+  if(await roadview(box,p,()=>t.on===k&&t.isConnected)){if(t.on===k)t.classList.remove("wait")}else if(t.on===k){pvIO.unobserve(t);t.remove()}}),{rootMargin:"250px"}):null;
+function pvWatch(){if(!pvIO)return;pvIO.disconnect();$("result").querySelectorAll("[data-rv]").forEach(t=>pvIO.observe(t))}
+function pcard(x,rank,want,i){const p=x.p,best=rank===1;const dk=typeof x.d==="number"?`<span class="font-bold text-orange-600">여기서 약 ${fmtKm(x.d)}</span>`:"";const pv=pvHtml(p);
   const tags=[...(p.tags||[])].sort((a,b)=>want.includes(b)-want.includes(a)).slice(0,mq.matches?4:9).map(t=>`<span class="tg ${want.includes(t)?"hit":""}">${want.includes(t)?'<iconify-icon icon="solar:check-read-linear" class="mr-1"></iconify-icon>':""}${esc(t)}</span>`).join("");
   return `<article class="pcard enter ${best?"best":""}" style="--i:${i}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.name)} 자세히 보기">
-    ${favBtn(p)}
+    ${favBtn(p)}${pv}
     <div class="core">
       <div class="ptop"><div class="min-w-0 flex-1 flex flex-col gap-[11px]">
-      <div class="flex items-center gap-3 ${th?"":"pr-12"} min-h-[36px]">${rank<=3?`<span class="pnum">${rank}</span>`:""}<div class="min-w-0">${best?'<div class="text-[13px] font-extrabold tracking-[.14em] text-orange-600">1순위 추천</div>':rank<=3?'<div class="text-[13px] font-bold tracking-[.14em] text-zinc-500">대안</div>':""}
+      <div class="flex items-center gap-3 ${pv?"":"pr-12"} min-h-[36px]">${rank<=3?`<span class="pnum">${rank}</span>`:""}<div class="min-w-0">${best?'<div class="text-[13px] font-extrabold tracking-[.14em] text-orange-600">1순위 추천</div>':rank<=3?'<div class="text-[13px] font-bold tracking-[.14em] text-zinc-500">대안</div>':""}
         <h4 class="pname ${best?"text-2xl md:text-3xl":"text-lg"}">${esc(p.name)}</h4></div></div>
       <div class="pmeta">${dk}<b>${esc(p.area)}</b>${p.cuisine&&p.cuisine!=="카페"?`<span>${esc(p.cuisine)}</span>`:""}<span>${esc(shortAddr(disp(p.address)))}</span></div>
-      ${tags?`<div class="flex flex-wrap gap-1.5">${tags}</div>`:""}</div>${th||""}</div>
+      ${tags?`<div class="flex flex-wrap gap-1.5">${tags}</div>`:""}</div></div>
       ${pkHtml(p,`data-open-tab="${esc(p.id)}|park"`)}
       ${p.note&&rank<=3?`<p class="text-[15px] text-zinc-700 leading-relaxed">${esc(disp(p.note))}</p>`:""}
       <div class="acts"><a class="btn pri" href="${kakaoGo(p)}" target="_blank" rel="noopener"><iconify-icon icon="solar:routing-2-bold"></iconify-icon>길찾기</a>
@@ -721,7 +727,7 @@ function renderResult(){renderM();const {pool,want,mood,M}=compute();const hits=
   $("result").innerHTML=`<div class="grid gap-4">${pcard(b,1,want,0)}<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${alts.map((a,i)=>pcard(a,i+2,want,i+1)).join("")}</div>${pool.length>3?`<button class="btn press justify-center !min-h-[48px]" id="nextAlt" type="button"><iconify-icon icon="solar:refresh-bold"></iconify-icon>다른 대안 두 곳 보기</button>`:""}</div>
     ${others.length?`<details class="mt-3 group"><summary class="btn press cursor-pointer list-none w-full justify-center"><iconify-icon icon="solar:alt-arrow-down-bold" class="transition group-open:rotate-180"></iconify-icon>그 밖의 후보 ${others.length}곳 펼치기</summary>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">${others.map((o,i)=>pcard(o,99,want,i%6)).join("")}</div></details>`:""}`;
-  drawMarkers(ordered);
+  drawMarkers(ordered);pvWatch();
   $("result").querySelectorAll(".pcard").forEach(c=>{c.addEventListener("mouseenter",()=>hot(c.dataset.open,true));c.addEventListener("mouseleave",()=>hot(c.dataset.open,false))})}
 function renderFine(){const fine=DATA.filter(p=>p.type==="fine");const cu=[...new Set(fine.map(p=>p.cuisine).filter(Boolean))];
   $("fineFilter").innerHTML=`<button type="button" class="chip" data-fc="" aria-pressed="${!S.fineC}">전체</button>`+cu.map(c=>`<button type="button" class="chip" data-fc="${esc(c)}" aria-pressed="${S.fineC===c}">${esc(c)}</button>`).join("");
@@ -795,10 +801,11 @@ function renderTab(){killMaps();const p=cur;document.querySelectorAll("#shead [d
       s3d.on("load",loop);["mousedown","touchstart","wheel"].forEach(ev=>s3d.on(ev,()=>{spin=false;setBtn()}));
       if(kk)loadRoadview(p)});}
 }
-function loadRoadview(p){const run=()=>{try{const el=$("rv");if(!el)return;const rv=new kakao.maps.Roadview(el),cl=new kakao.maps.RoadviewClient(),pos=new kakao.maps.LatLng(p.lat,p.lng);
-  cl.getNearestPanoId(pos,80,id=>{if(id)rv.setPanoId(id,pos);else el.innerHTML='<div class="h-full grid place-items-center text-sm text-zinc-500">이 위치 근처에 로드뷰가 없습니다.</div>'})}catch(e){}};
-  if(window.kakao&&kakao.maps&&kakao.maps.Roadview)return run();const s=document.createElement("script");s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CFG.kakaoKey)}&autoload=false`;
-  s.onload=()=>kakao.maps.load(run);document.head.appendChild(s)}
+let kakaoSdk;const kakaoReady=()=>kakaoSdk||(kakaoSdk=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CFG.kakaoKey)}&autoload=false`;s.onload=()=>kakao.maps.load(ok);s.onerror=no;document.head.appendChild(s)}));
+/* 가게에서 가장 가까운 로드뷰를 가게 쪽을 보게 띄운다. 없거나 못 불러오면 false */
+async function roadview(el,p,alive=()=>el.isConnected){try{await kakaoReady();const pos=new kakao.maps.LatLng(p.lat,p.lng),id=await new Promise(r=>new kakao.maps.RoadviewClient().getNearestPanoId(pos,80,r));if(!id)return false;if(!alive())return true;
+  const rv=new kakao.maps.Roadview(el);kakao.maps.event.addListener(rv,"init",()=>rv.setViewpoint(rv.getProjection().viewpointFromCoords(pos,2)));rv.setPanoId(id,pos);return true}catch(e){return false}}
+async function loadRoadview(p){const el=$("rv");if(el&&!await roadview(el,p)&&el.isConnected)el.innerHTML='<div class="h-full grid place-items-center text-sm text-zinc-500">이 위치 근처에 로드뷰가 없습니다.</div>'}
 const srcHtml=p=>{const all=p.sources||(p.source?[p.source]:[]);return all.length?`<p class="text-[13px] text-zinc-500 mt-6 break-all">출처: ${all.map(s=>`<a class="underline" href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//,"").slice(0,44))}</a>`).join(" · ")}</p>`:""};
 function closeSheet(fromPop){const was=$("sheet").classList.contains("on");killMaps();$("sheet").classList.remove("on");$("sheetBg").classList.remove("on");document.body.style.overflow="";lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});
   if(was&&fromPop!==true&&history.state&&history.state.mpSheet)history.back();if(was&&typeof saveSoon==="function")saveSoon()}
@@ -812,7 +819,7 @@ function copy(text,ok){const fall=()=>{const ta=document.createElement("textarea
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -40px 0px"});
 function observe(root){(root||document).querySelectorAll(".rv:not(.in)").forEach(el=>io.observe(el))}
 
-document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open],[data-tab]");if(!t)return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open-tab],[data-open],[data-tab]");if(!t)return;const d=t.dataset;
   if(d.fav){e.stopPropagation();FAV.has(d.fav)?FAV.delete(d.fav):FAV.add(d.fav);store.set("mp-fav",[...FAV]);toast(FAV.has(d.fav)?"단골에 넣었어요":"단골에서 뺐어요");renderResult();renderFavs();
     document.querySelectorAll(`#shead [data-fav]`).forEach(b=>{b.setAttribute("aria-pressed",FAV.has(d.fav));b.innerHTML=`<iconify-icon icon="${FAV.has(d.fav)?"solar:star-bold":"solar:star-linear"}"></iconify-icon>`});return}
   if(d.openTab){e.stopPropagation();const [id,tab]=d.openTab.split("|");openSheet(id,tab);return}
@@ -895,7 +902,7 @@ function flush(){if(!API||!Object.keys(EV).length)return;const body=JSON.stringi
   try{navigator.sendBeacon(API+"/e",body)}catch(_){}for(const k in EV)delete EV[k]}
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});addEventListener("pagehide",flush);
 const nameOf=id=>{const p=DATA.find(x=>x.id===id);return p?p.name:id};
-document.addEventListener("click",e=>{const el=e.target.closest("button,a,[data-open]");if(!el)return;const d=el.dataset;
+document.addEventListener("click",e=>{const el=e.target.closest("button,a,[data-open-tab],[data-open]");if(!el)return;const d=el.dataset;
   if(d.mode)track("용도:"+MODES[d.mode].label);
   else if(d.mood){const m=MODES[S.mode].moods.find(x=>x.id===d.mood);track("성향:"+(m?m.t:d.mood))}
   else if(d.area!==undefined)track("동네:"+(d.area||"전체"));
