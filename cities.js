@@ -10,8 +10,8 @@ window.MEETPOINT_CITIES=[
    36.81
   ],
   "ready": true,
-  "count": 141,
-  "updated": "2026-12-04"
+  "count": 167,
+  "updated": "2026-12-25"
  },
  {
   "slug": "asan",
@@ -23,8 +23,8 @@ window.MEETPOINT_CITIES=[
    36.79
   ],
   "ready": true,
-  "count": 147,
-  "updated": "2026-12-01"
+  "count": 171,
+  "updated": "2026-12-25"
  },
  {
   "slug": "cheongju",
