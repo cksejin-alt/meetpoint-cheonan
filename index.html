@@ -665,19 +665,27 @@ const fmtKm=d=>d<1?Math.max(50,Math.round(d*1000/50)*50)+"m":d.toFixed(1)+"km";
 function nearUI(on,busy){const t=busy?"위치 찾는 중…":on?"내 위치 근처 켜짐 (끄기)":"내 위치에서 가까운 곳";
   [["nearBtn","nearTxt",t],["nearHero","nearHeroTxt",busy?t:on?"내 위치 근처 보는 중 (끄기)":"내 위치에서 가까운 곳 찾기"],["nearFab","nearFabTxt",busy?"찾는 중…":on?"위치 끄기":mq.matches?"내 위치":"내 위치에서 찾기"]].forEach(([b,x,txt])=>{const e=$(b);if(!e)return;e.setAttribute("aria-pressed",String(!!on));$(x).textContent=txt})}
 function nearOff(){S.near=null;nearUI(false)}
-function nearFind(go){if(S.near&&!go){nearOff();renderAreas();renderResult();return}if(S.near&&go){nearScroll();return}
+/* 위치는 이 화면이 열려 있는 동안 메모리에만 둔다. 대략 위치로 먼저 보여 주고 정밀 위치는 뒤에서 맞춘다 */
+let ME=null,nearRun=0;const FAST={enableHighAccuracy:false,timeout:12000,maximumAge:600000},FINE={enableHighAccuracy:true,timeout:12000,maximumAge:30000};
+const getPos=o=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(({coords:c})=>{if(!ME||c.accuracy<=ME.acc||Date.now()-ME.t>6e4)ME={lat:c.latitude,lng:c.longitude,acc:c.accuracy,t:Date.now()};ok(ME)},no,o));
+function nearCity(me){const r=CITIES.filter(c=>c.ready&&c.center).map(c=>({c,d:kmTo(me,{lat:c.center[1],lng:c.center[0]})})).sort((a,b)=>a.d-b.d)[0];if(!r||r.d>60)return null;
+  return CITY&&CITY.center&&r.d+5>=kmTo(me,{lat:CITY.center[1],lng:CITY.center[0]})?CITY:r.c}
+/* 이미 허용한 기기만 미리 준비한다(허용 창을 먼저 띄우지 않는다) */
+async function nearWarm(){try{if(ME&&Date.now()-ME.t<6e4||(await navigator.permissions.query({name:"geolocation"})).state!=="granted")return;
+  const c=nearCity(await getPos(FAST));if(c)cityData(c).catch(()=>{});await getPos(FINE)}catch(e){}}
+async function nearShow(me,go,again){const c=nearCity(me);if(!c){nearOff();toast("근처 도시 자료가 아직 없어요");return false}
+  if(c!==CITY)await loadCity(c.slug,true);
+  S.near=me;S.areas.clear();S.alt=0;nearUI(true);renderAreas();renderResult();if(go)nearScroll();
+  const {pool}=compute();toast(again?"정확한 위치로 다시 맞췄어요":pool.length?`${CITY.name}에서 가까운 순으로 ${pool.length}곳`:"가까운 곳을 찾지 못했어요");return true}
+async function nearFind(go){if(S.near&&!go){nearOff();renderAreas();renderResult();return}if(S.near&&go){nearScroll();return}
   if(!navigator.geolocation){toast("이 인터넷 창은 위치 찾기를 지원하지 않아요");return}
-  nearUI(false,true);
-  navigator.geolocation.getCurrentPosition(async pos=>{const me={lat:pos.coords.latitude,lng:pos.coords.longitude};
-    const ready=CITIES.filter(c=>c.ready&&c.center).map(c=>({c,d:kmTo(me,{lat:c.center[1],lng:c.center[0]})})).sort((a,b)=>a.d-b.d);
-    if(!ready.length||ready[0].d>60){nearOff();toast("근처 도시 자료가 아직 없어요");return}
-    if(!CITY||ready[0].c.slug!==CITY.slug){const curD=CITY&&CITY.center?kmTo(me,{lat:CITY.center[1],lng:CITY.center[0]}):1e9;if(ready[0].d+5<curD)await loadCity(ready[0].c.slug,true)}
-    S.near=me;S.areas.clear();S.alt=0;nearUI(true);
-    renderAreas();renderResult();track("버튼:내위치");
-    if(go)nearScroll();const {pool}=compute();toast(pool.length?`${CITY.name}에서 가까운 순으로 ${pool.length}곳`:"가까운 곳을 찾지 못했어요")},
-  err=>{nearOff();toast(err.code===1?"위치 권한을 허용해야 쓸 수 있어요 (휴대폰 설정에서 허용)":"위치를 찾지 못했어요. 잠시 뒤 다시 눌러 보세요")},
-  {enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
-function nearScroll(){const el=$("sumTitle");if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-(mq.matches?72:110),behavior:"smooth"})}
+  const run=++nearRun,had=ME&&Date.now()-ME.t<6e5?ME:null,fine=getPos(FINE);fine.catch(()=>{});let me=had;
+  if(!me){nearUI(false,true);
+    try{me=await Promise.any([getPos(FAST),fine])}catch(e){if(run!==nearRun)return;nearOff();toast((e.errors||[]).some(x=>x.code===1)?"위치 권한을 허용해야 쓸 수 있어요 (휴대폰 설정에서 허용)":"위치를 찾지 못했어요. 잠시 뒤 다시 눌러 보세요");return}
+    if(run!==nearRun)return}
+  if(!await nearShow(me,go))return;track("버튼:내위치");
+  const m=await fine.catch(()=>null);if(m&&run===nearRun&&S.near&&kmTo(S.near,m)>.3)nearShow(m,false,true)}
+function nearScroll(){const el=$("sumTitle");if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-(mq.matches?72:110),behavior:"instant"})}
 $("nearBtn").addEventListener("click",e=>{e.preventDefault();nearFind()});
 ["nearHero","nearFab"].forEach(id=>$(id).addEventListener("click",e=>{e.preventDefault();track("버튼:내위치_"+(id==="nearHero"?"첫화면":"떠있는"));nearFind(!S.near)}));
 (function(){const fab=$("nearFab"),hero=$("nearHero"),near=$("nearBtn");let seen=new Set();
@@ -911,10 +919,11 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 function setCityText(){const n=cityName();document.title="미팅포인트 "+n;
   document.querySelectorAll("[data-cityname]").forEach(el=>el.textContent=n);
   $("updated").textContent=CITY&&CITY.updated?"자료 기준일 "+CITY.updated+".":""}
+const cityData=c=>window.CITY_DATA[c.slug]?Promise.resolve():loadScript(`data/${c.slug}.js?v=${encodeURIComponent(c.updated||"")}`);
 async function loadCity(slug,silent){
   const c=CITIES.find(x=>x.slug===slug&&x.ready)||CITIES.find(x=>x.ready);if(!c)return;
   CITY=c;DATA=[];setCityText();renderResult();
-  try{if(!window.CITY_DATA[c.slug])await loadScript(`data/${c.slug}.js?v=${encodeURIComponent(c.updated||"")}`);}catch(e){$("result").innerHTML=`<div class="empty">${esc(c.name)} 자료를 불러오지 못했습니다. 새로 고침해 보세요.</div>`;return}
+  try{if(!window.CITY_DATA[c.slug])await cityData(c)}catch(e){$("result").innerHTML=`<div class="empty">${esc(c.name)} 자료를 불러오지 못했습니다. 새로 고침해 보세요.</div>`;return}
   DATA=((window.CITY_DATA[c.slug]||{}).places||[]).filter(p=>p&&p.name);
   S.mood=null;S.areas.clear();S.cuis.clear();S.alt=0;S.q="";S.fineC="";$("q").value="";nearOff();
   store.set("mp-city",c.slug);closeCity(true);if(location.hash.slice(1)!==c.slug||(history.state&&history.state.mpPick))history.replaceState(null,"","#"+c.slug);
@@ -974,7 +983,8 @@ function resume(){const r=store.get(RK,null);
     resuming=false;resumeBar("지난번 보던 곳에서 이어서 열었어요"+(DRAFT?"<br><small style=\"opacity:.75\">쓰던 게시판 글도 남아 있어요</small>":""));track("이어보기")},120)}
 
 nearUI(false);renderModes();initMap();initHero();observe();
-{const h=location.hash.slice(1);const pick=CITIES.some(c=>c.slug===h&&c.ready)?h:store.get("mp-city","cheonan");loadCity(pick,true).then(resume,()=>{resuming=false})}
+{const h=location.hash.slice(1);const pick=CITIES.some(c=>c.slug===h&&c.ready)?h:store.get("mp-city","cheonan");loadCity(pick,true).then(resume,()=>{resuming=false}).then(nearWarm)}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")nearWarm()});
 const showVisible=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)el.classList.add("in")});requestAnimationFrame(showVisible);setTimeout(showVisible,600);
 })();
 </script>
