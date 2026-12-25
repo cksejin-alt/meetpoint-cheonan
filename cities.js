@@ -282,9 +282,9 @@ window.MEETPOINT_CITIES=[
    128.68,
    35.23
   ],
-  "ready": false,
-  "count": 0,
-  "updated": ""
+  "ready": true,
+  "count": 100,
+  "updated": "2026-12-22"
  },
  {
   "slug": "gwangju",
@@ -308,9 +308,9 @@ window.MEETPOINT_CITIES=[
    127.15,
    35.82
   ],
-  "ready": false,
-  "count": 0,
-  "updated": ""
+  "ready": true,
+  "count": 100,
+  "updated": "2026-12-24"
  },
  {
   "slug": "wonju",
