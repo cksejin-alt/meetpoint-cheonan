@@ -180,7 +180,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 100,
-  "updated": "2026-12-01"
+  "updated": "2026-12-25"
  },
  {
   "slug": "anyang",
@@ -193,7 +193,7 @@ window.MEETPOINT_CITIES=[
   ],
   "ready": true,
   "count": 99,
-  "updated": "2026-12-01"
+  "updated": "2026-12-25"
  },
  {
   "slug": "ansan",
