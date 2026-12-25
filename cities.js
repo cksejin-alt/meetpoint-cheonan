@@ -10,7 +10,7 @@ window.MEETPOINT_CITIES=[
    36.81
   ],
   "ready": true,
-  "count": 167,
+  "count": 166,
   "updated": "2026-12-25"
  },
  {
@@ -23,7 +23,7 @@ window.MEETPOINT_CITIES=[
    36.79
   ],
   "ready": true,
-  "count": 171,
+  "count": 168,
   "updated": "2026-12-25"
  },
  {
