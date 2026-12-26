@@ -7,5 +7,5 @@
 */
 window.MEETPOINT_CONFIG = {
   apiBase: "https://meetpoint-api.bojang-plan.workers.dev",
-  kakaoKey: ""
+  kakaoKey: "8e24fd4da340683aff5eb5e98e878795"
 };
