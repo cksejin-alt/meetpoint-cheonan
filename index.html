@@ -695,7 +695,7 @@ $("nearBtn").addEventListener("click",e=>{e.preventDefault();nearFind()});
   addEventListener("scroll",upd,{passive:true});upd()})();
 /* 카드 맨 위 미리보기: 허락받은 사진이 있으면 사진, 없으면 가게 앞 로드뷰 */
 const favBtn=(p,c)=>`<button type="button" class="fav ${c||""}" data-fav="${esc(p.id)}" aria-pressed="${FAV.has(p.id)}" aria-label="단골 표시"><iconify-icon icon="${FAV.has(p.id)?"solar:star-bold":"solar:star-linear"}"></iconify-icon></button>`;
-function pvHtml(p){const ph=photoOf(p),rv=!ph&&CFG.kakaoKey&&hasGeo(p);return ph||rv?`<div class="pv ${rv?"wait":""}" data-open-tab="${esc(p.id)}|view" ${rv?`data-rv="${esc(p.id)}"`:""}>${ph?`<img class="photo" src="${esc(ph)}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()">`:""}<span class="cap">${ph?"매장 사진":"가게 앞 거리"}</span></div>`:""}
+function pvHtml(p){const ph=photoOf(p),rv=!ph&&CFG.kakaoKey&&hasGeo(p)&&p.rv!==false;return ph||rv?`<div class="pv ${rv?"wait":""}" data-open-tab="${esc(p.id)}|view" ${rv?`data-rv="${esc(p.id)}"`:""}>${ph?`<img class="photo" src="${esc(ph)}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()">`:""}<span class="cap">${ph?"매장 사진":"가게 앞 거리"}</span></div>`:""}
 /* 화면에 들어온 카드만 켜고, 멀어지면 끈다 (폰 메모리 아끼기) */
 let pvN=0;const pvIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(async({target:t,isIntersecting:on})=>{t.querySelector(".in")?.remove();
   if(!on){t.classList.add("wait");t.on=0;return}const k=t.on=++pvN,p=DATA.find(x=>x.id===t.dataset.rv),box=document.createElement("div");box.className="in";t.prepend(box);
@@ -802,9 +802,9 @@ function renderTab(){killMaps();const p=cur;document.querySelectorAll("#shead [d
       if(kk)loadRoadview(p)});}
 }
 let kakaoSdk;const kakaoReady=()=>kakaoSdk||(kakaoSdk=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CFG.kakaoKey)}&autoload=false`;s.onload=()=>kakao.maps.load(ok);s.onerror=no;document.head.appendChild(s)}));
-/* 가게에서 가장 가까운 로드뷰를 가게 쪽을 보게 띄운다. 없거나 못 불러오면 false */
-async function roadview(el,p,alive=()=>el.isConnected){try{await kakaoReady();const pos=new kakao.maps.LatLng(p.lat,p.lng),id=await new Promise(r=>new kakao.maps.RoadviewClient().getNearestPanoId(pos,80,r));if(!id)return false;if(!alive())return true;
-  const rv=new kakao.maps.Roadview(el);kakao.maps.event.addListener(rv,"init",()=>rv.setViewpoint({pan:rv.getProjection().viewpointFromCoords(pos,2).pan,tilt:0,zoom:0}));rv.setPanoId(id,pos);return true}catch(e){return false}}
+/* 자료에 골라 둔 촬영 자리·방향(p.rv)이 있으면 그걸로, 없으면 가장 가까운 로드뷰를 가게 쪽으로. 없거나 못 불러오면 false */
+async function roadview(el,p,alive=()=>el.isConnected){try{await kakaoReady();const pos=new kakao.maps.LatLng(p.lat,p.lng),id=p.rv?p.rv[0]:await new Promise(r=>new kakao.maps.RoadviewClient().getNearestPanoId(pos,80,r));if(!id)return false;if(!alive())return true;
+  const rv=new kakao.maps.Roadview(el);kakao.maps.event.addListener(rv,"init",()=>rv.setViewpoint({pan:p.rv?p.rv[1]:rv.getProjection().viewpointFromCoords(pos,2).pan,tilt:0,zoom:0}));rv.setPanoId(id,pos);return true}catch(e){return false}}
 async function loadRoadview(p){const el=$("rv");if(el&&!await roadview(el,p)&&el.isConnected)el.innerHTML='<div class="h-full grid place-items-center text-sm text-zinc-500">이 위치 근처에 로드뷰가 없습니다.</div>'}
 const srcHtml=p=>{const all=p.sources||(p.source?[p.source]:[]);return all.length?`<p class="text-[13px] text-zinc-500 mt-6 break-all">출처: ${all.map(s=>`<a class="underline" href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//,"").slice(0,44))}</a>`).join(" · ")}</p>`:""};
 function closeSheet(fromPop){const was=$("sheet").classList.contains("on");killMaps();$("sheet").classList.remove("on");$("sheetBg").classList.remove("on");document.body.style.overflow="";lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});
